@@ -51,7 +51,8 @@
           PL 477 DE 2026 · APROBADO EN PRIMER DEBATE
         </span>
         <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface text-balance">¿Cuánto te costaría la reforma del Gobierno?</h1>
-        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">Arma tu perfil en un minuto y mira cuánto te costaría frente a hoy. Después, compáralo con lo que la reforma les perdona a los más ricos. La cuenta se hace en tu celular y no se guarda nada.</p>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">Arma tu perfil en un minuto y mira cuánto te costaría frente a hoy. Después, compáralo con lo que la reforma les perdona a los más ricos.</p>
+        <div id="aviso-datos" class="font-body text-body-md text-on-approved-container bg-approved-container border border-approved/30 rounded p-3 max-w-prose flex items-start gap-2.5"><img src="emoji/mobile_phone.webp" alt="" width="32" height="32" class="w-8 h-8 shrink-0" decoding="async"><div class="flex flex-col gap-1.5"><p><b>Tus datos no salen de tu celular o computador.</b> La cuenta se hace en tu navegador: lo que escribes no se envía a ningún servidor ni se guarda, y no hay cookies ni rastreadores.</p><details class="fuente"><summary>¿Cómo lo sé?</summary><div><p>La página son archivos fijos guardados en GitHub, sin base de datos ni formularios. Al abrirla, GitHub sabe que alguien la visitó, como pasa con cualquier sitio web, pero no ve lo que escribes: la cuenta corre en tu navegador y se borra al cerrar la página. La tarjeta para compartir también se arma en tu equipo y solo sale si tú la mandas. Además, la página tiene prohibido cargar cosas de otros sitios. El código está abierto: github.com/quienpaga/quienpaga.github.io.</p></div></details></div></div>
         <p class="font-body text-body-md text-on-pending-container bg-pending-container border border-pending/30 rounded p-3 max-w-prose flex items-start gap-2.5"><img src="emoji/hourglass_not_done.webp" alt="" width="32" height="32" class="w-8 h-8 shrink-0" loading="lazy" decoding="async"><span><b>Todavía no es ley.</b> Se aprobó en primer debate el 4 de diciembre; faltan las votaciones finales en el Senado y la Cámara, que arrancarían el 15. Las cifras salen del texto aprobado que publicó la Cámara el 11 de diciembre.</span></p>
       </div>
       <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-gutter-sm">
@@ -163,6 +164,13 @@
           <div class="flex flex-col gap-2">
             <h3 class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Lo de todos los días</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 grid-flow-row-dense gap-gutter-sm">
+            <button type="button" class="cosa" data-cosa="luz" aria-pressed="false" aria-controls="d-luz"><img src="emoji/receipt.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Recibo de la luz</b><small>cobro nuevo, por confirmar</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-luz">
+              <label class="etiqueta" for="kwh">¿Cuántos kWh dice tu recibo de la luz al mes?</label>
+              <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="kwh" inputmode="numeric" autocomplete="off" value="150"><span>kWh al mes</span></div>
+              <input class="deslizador" type="range" id="kwh-rango" data-para="kwh" min="0" max="600" step="10" value="150" aria-label="Deslizar los kWh al mes">
+              <p class="ayuda">Un hogar gasta, más o menos, entre 100 y 200 kWh al mes: míralo en tu recibo. Este cobro no estaba en el texto aprobado; lo agregó la ponencia que se vota, y por eso va aparte, "por confirmar".</p>
+            </div>
             <button type="button" class="cosa" data-cosa="gasolina" aria-pressed="false" aria-controls="d-gasolina"><img src="emoji/fuel_pump.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Gasolina</b><small>el IVA del galón</small></span><span class="marca" aria-hidden="true"></span></button>
             <div class="detalle oculto" id="d-gasolina">
               <label class="etiqueta" for="galones">¿Cuántos galones tanqueas al mes?</label>
@@ -261,25 +269,6 @@
               <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="airbnb" inputmode="numeric" autocomplete="off" value="800.000"><span>al año</span></div>
               <input class="deslizador" type="range" id="airbnb-rango" data-para="airbnb" min="0" max="6000000" step="50000" value="800000" aria-label="Deslizar lo que gastas en alojamiento al año">
               <p class="ayuda">Desde 2027, 16 % nuevo cuando quien arrienda es una persona que no cobra IVA.</p>
-            </div>
-            </div>
-          </div>
-          <div class="flex flex-col gap-2">
-            <h3 class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Lo que baja</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 grid-flow-row-dense gap-gutter-sm">
-            <button type="button" class="cosa" data-cosa="veterinario" aria-pressed="false" aria-controls="d-veterinario"><img src="emoji/dog_face.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Veterinario</b><small>de tu perro o gato</small></span><span class="marca" aria-hidden="true"></span></button>
-            <div class="detalle oculto" id="d-veterinario">
-              <div class="flex items-center gap-3"><img src="emoji/dog_face.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="veterinario">¿Cuánto gastas al año en veterinario?</label></div>
-              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="veterinario" inputmode="numeric" autocomplete="off" value="400.000"><span>al año</span></div>
-              <input class="deslizador" type="range" id="veterinario-rango" data-para="veterinario" min="0" max="3000000" step="50000" value="400000" aria-label="Deslizar lo que gastas en veterinario al año">
-              <p class="ayuda">Consultas, urgencias, vacunas, esterilización y exámenes quedan sin IVA. El baño y la peluquería no.</p>
-            </div>
-            <button type="button" class="cosa" data-cosa="bici" aria-pressed="false" aria-controls="d-bici"><img src="emoji/bicycle.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Bici o moto eléctrica</b><small>también bici normal o patineta</small></span><span class="marca" aria-hidden="true"></span></button>
-            <div class="detalle oculto" id="d-bici">
-              <div class="flex items-center gap-3"><img src="emoji/bicycle.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="bici">¿De cuánto es?</label></div>
-              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="bici" inputmode="numeric" autocomplete="off" value="4.000.000"></div>
-              <input class="deslizador" type="range" id="bici-rango" data-para="bici" min="500000" max="30000000" step="100000" value="4000000" aria-label="Deslizar el precio de la bici">
-              <p class="ayuda">Quedan sin IVA hasta $26,2 millones. Hoy, solo hasta $2,6 millones.</p>
             </div>
             </div>
           </div>
@@ -386,9 +375,17 @@
             <li class="renglon-rico"><img src="emoji/gem_stone.webp" alt="" width="40" height="40" decoding="async"><span><b>Se acaba el impuesto a las grandes fortunas</b><small>Desde 2027. Lo pagan 34.229 personas: cerca de $1 billón al año.</small></span></li>
             <li class="renglon-rico"><img src="emoji/money_bag.webp" alt="" width="40" height="40" decoding="async"><span><b>El de los dividendos baja a la mitad</b><small>De hasta 20&nbsp;% a 10&nbsp;%, para los que más reciben.</small></span></li>
             <li class="renglon-rico"><img src="emoji/office_building.webp" alt="" width="40" height="40" decoding="async"><span><b>Las empresas descuentan de su impuesto la mitad del ICA y del 4 por mil</b><small>Gana más la que más vende; los bancos quedan por fuera. Unos $5 billones al año, según Banco de Bogotá.</small></span></li>
+            <li class="renglon-rico"><img src="emoji/briefcase.webp" alt="" width="40" height="40" decoding="async"><span><b>Quien escondió bienes se pone al día con el 15&nbsp;%</b><small>En 2027, sin renta ni sanciones por lo que no declaró. Quien declaró a tiempo pagó más.</small></span></li>
           </ul>
           <span class="chip chip-aprobado w-fit">Aprobado en primer debate</span>
-          <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="patrimonio"></p><p data-fuente="dividendos"></p><p data-fuente="ica"></p></div></details>
+          <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="patrimonio"></p><p data-fuente="dividendos"></p><p data-fuente="ica"></p><p data-fuente="normalizacion"></p></div></details>
+          <h3 class="etiq-grupo font-mono text-mono-sm text-light-tertiary mt-2">Y LO QUE AGREGA LA PONENCIA QUE SE VOTA</h3>
+          <ul class="lista-ricos flex flex-col">
+            <li class="renglon-rico"><img src="emoji/bank.webp" alt="" width="40" height="40" decoding="async"><span><b>Los CDT y los bonos siguen sin pagar renta por la inflación</b><small>El texto aprobado se la cobraba a esa parte de los rendimientos; la ponencia lo quita. Sin cifra oficial.</small></span></li>
+            <li class="renglon-rico"><img src="emoji/globe_showing_americas.webp" alt="" width="40" height="40" decoding="async"><span><b>Las filiales de multinacionales siguen descontando pagos a su casa matriz</b><small>El texto aprobado se lo limitaba; la ponencia se lo devuelve. Sin cifra oficial.</small></span></li>
+          </ul>
+          <span class="chip chip-pelea w-fit">En la ponencia que se vota: por confirmar</span>
+          <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="ricos_ponencia"></p></div></details>
         </div>
       </div>
 
@@ -464,13 +461,14 @@
   <section class="bg-pending-container border border-pending/30 rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md accion" aria-labelledby="t-accion">
     <div class="flex items-center gap-3"><img src="emoji/classical_building.webp" alt="" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" loading="lazy" decoding="async"><h2 id="t-accion" class="font-headline text-headline-md text-on-pending-container">Todavía no es ley</h2></div>
     <p class="font-body text-body-lg text-light-on-surface max-w-prose">Faltan las votaciones finales en el Senado y la Cámara (las plenarias), desde el martes 15 de diciembre. Las sesiones normales terminan el 16 y, según congresistas, habrá sesiones extra. Ahí todavía se puede cambiar.</p>
+    <p class="font-body text-body-md text-light-on-surface max-w-prose"><b>Lo que se vota es la ponencia para segundo debate</b> (radicada el 14-dic). Deja casi todo como el texto aprobado y agrega un cobro nuevo a la luz, de unos $29 por kWh desde julio de 2027 (artículo 76). También cambia fechas: el IVA de celulares, portátiles y compras a Estados Unidos arrancaría el 1 de enero de 2027, y lo nuevo de la cerveza, el 1 de mayo de 2027.</p>
     <div class="semaforo grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
-      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-approved" aria-hidden="true"></span>Ya se cayó en el primer debate</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El 3&nbsp;% a cada giro de remesas.</li><li>El artículo que cobraba renta a la parte de los intereses del CDT que solo cubre la inflación (pero otro artículo, que sigue en el texto aprobado, quita la regla que hoy la deja sin renta).</li><li>El impuesto a las pensiones de más de $15 millones.</li><li>El alza del impuesto al consumo de licores (el IVA del trago sí sigue).</li><li>Subir del 20 al 30&nbsp;% lo que se paga por los premios de loterías y apuestas.</li></ul></div>
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-approved" aria-hidden="true"></span>Ya se cayó en el primer debate</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El 3&nbsp;% a cada giro de remesas.</li><li>El artículo que cobraba renta a la parte de los intereses del CDT que solo cubre la inflación. La ponencia que se vota quita también la derogatoria que quedaba: esa parte seguiría sin renta.</li><li>El impuesto a las pensiones de más de $15 millones.</li><li>El alza del impuesto al consumo de licores (el IVA del trago sí sigue).</li><li>Subir del 20 al 30&nbsp;% lo que se paga por los premios de loterías y apuestas.</li></ul></div>
       <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-pending" aria-hidden="true"></span>Se pelea en las votaciones finales</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>Subir la salud de los trabajadores y bajar el tope para declarar.</li><li>El IVA de las boletas.</li><li>Los 5 puntos más de renta a las grandes empresas: varios partidos piden bajarlos.</li></ul></div>
-      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-light-primary" aria-hidden="true"></span>El presidente prometió quitarlo</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El fin de la rebaja del SOAT de las motos.</li><li>El ACPM al precio internacional.</li></ul><p class="ayuda">Lo prometió el 9-dic, pero sigue en el texto aprobado (artículos 20 y 22) y, según la prensa, también en la ponencia que se vota en las plenarias: el Congreso decide si lo saca. Por eso la calculadora lo cuenta (La FM, 14-dic; La República, 15-dic).</p></div>
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-light-primary" aria-hidden="true"></span>El presidente prometió quitarlo</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El fin de la rebaja del SOAT de las motos.</li><li>El ACPM al precio internacional.</li></ul><p class="ayuda">Lo prometió el 9-dic, pero sigue en el texto aprobado y en la ponencia que se vota, sin cambios (artículos 20 y 22): el Congreso decide si lo saca. Por eso la calculadora lo cuenta.</p></div>
       <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-light-secondary" aria-hidden="true"></span>Nadie lo está peleando</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El IVA de los celulares y computadores baratos: el senador Ariel Ávila propuso quitarlo y no se recogió.</li></ul></div>
     </div>
-    <p class="ayuda">Según el texto aprobado y lo que contó la prensa hasta el 15 de diciembre. Lo que se cayó, se cayó con votos: la presión cuenta.</p>
+    <p class="ayuda">Según el texto aprobado, la ponencia que se vota y lo que contó la prensa hasta el 15 de diciembre. Lo que se cayó, se cayó con votos: la presión cuenta.</p>
     <p class="font-body text-body-lg text-light-on-surface"><b>Haz la cuenta con alguien</b> con quien trabajas, estudias o vives, y pregunten cómo van a votar los congresistas de su departamento.</p>
     <div class="flex flex-wrap gap-gutter-sm">
       <button type="button" class="boton boton-azul" id="compartir"><span class="ms" data-icono="share" aria-hidden="true"></span>Pásale la calculadora a alguien</button>
@@ -495,7 +493,7 @@
         <li>Hijos o personas a cargo: el descuento del 10&nbsp;% del sueldo se resta hoy y con la reforma. Las 72&nbsp;UVT por persona que hoy se restan al declarar, la reforma las quita (artículo 161).</li>
         <li>IVA: el IVA nuevo pasa completo al precio.</li>
         <li>Sin otros ingresos (arriendos, dividendos, pensión) ni otros descuentos (intereses de vivienda, medicina prepagada, aportes voluntarios).</li>
-        <li>El total suma todo lo que está en el texto aprobado en primer debate, también el SOAT de la moto y el ACPM, que el presidente prometió quitar pero siguen en el texto que se va a votar. "Lo que te entra en el año" es 13 sueldos con contrato y 12 pagos en los demás casos. Los días de trabajo: un día es el sueldo del mes dividido entre 30 (sin sueldo, el salario mínimo).</li>
+        <li>El total suma todo lo que está en el texto aprobado en primer debate, también el SOAT de la moto y el ACPM, que el presidente prometió quitar pero siguen en la ponencia que se va a votar. El cobro nuevo a la luz, que solo está en la ponencia, va aparte, "por confirmar", y es antes de subsidios. "Lo que te entra en el año" es 13 sueldos con contrato y 12 pagos en los demás casos. Los días de trabajo: un día es el sueldo del mes dividido entre 30 (sin sueldo, el salario mínimo).</li>
         <li>Simulador de los más ricos: una persona que vive en Colombia, sin otros ingresos, con dividendos de utilidades que ya pagaron renta en la empresa. El "¿De dónde sale?" del simulador trae la cuenta.</li>
       </ul>
     </details>
@@ -503,7 +501,8 @@
       <summary class="etiqueta">Lo que esta cuenta no incluye</summary>
       <ul class="ayuda list-disc pl-5 flex flex-col gap-1.5 pt-2">
         <li>El precio de la gasolina corriente, que la reforma también lleva al precio internacional (artículo 22): la prensa no dice cuánto subiría.</li>
-        <li>Lo que paga tu empresa por tu nómina, y los cambios a la cerveza, los vapeadores, los carros, las bebidas azucaradas y el alojamiento por plataformas.</li>
+        <li>Lo que paga tu empresa por tu nómina, y los cambios a los vapeadores, las bebidas azucaradas y el impuesto al carbono de los combustibles.</li>
+        <li>Las pocas rebajas de la reforma: el IVA del veterinario de perros y gatos y el de las bicis y motos eléctricas de hasta $26,2 millones.</li>
         <li>Los negocios que pagan por el régimen simple (las tarifas aprobadas no se conocen), docentes oficiales, Fuerzas Militares y Policía (tienen otras tarifas de salud) y pensionados.</li>
         <li>Los otros topes para declarar: lo que tienes, lo que pagas con tarjeta, lo que compras y lo que consignas.</li>
         <li>Para sueldos de más de 16 salarios mínimos (unos $28 millones), la cuenta es aproximada.</li>
@@ -512,7 +511,7 @@
   </section>
 
   <footer class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-sm text-light-on-surface-variant font-body text-body-md">
-    <p><b class="text-light-on-surface">Fuentes:</b> Proyecto de Ley de Rescate Económico (PL 477 de 2026 Cámara, 328 de 2026 Senado), texto aprobado en primer debate por las comisiones económicas conjuntas el 3 y el 4-dic-2026, publicado por la Cámara el 11-dic-2026 (es un escaneo: lo leímos con reconocimiento de texto y revisamos cada cifra en su página). Arts. 20 (SOAT), 22 (ACPM), 31 (salud), 37 (subsidio de la caja), 48 (IVA Cero), 53 y 59 (gasolina), 56 (boletas), 60, 61, 64, 65 y 66 (renta y quién declara), 62 (dividendos), 77 (ICA y 4 por mil), 78 (empresas y bancos), 130 y 132 (compras por plataformas) y 161 (portátil, celular, compras a Estados Unidos, personas a cargo y patrimonio). Ponencia alternativa de primer debate, p. 35. Ponencia negativa para segundo debate de Jorge Hernán Bastidas (14-dic-2026), sección 2.6, con la estimación de Banco de Bogotá (4-dic-2026).</p>
+    <p><b class="text-light-on-surface">Fuentes:</b> Proyecto de Ley de Rescate Económico (PL 477 de 2026 Cámara, 328 de 2026 Senado), texto aprobado en primer debate por las comisiones económicas conjuntas el 3 y el 4-dic-2026, publicado por la Cámara el 11-dic-2026 (es un escaneo: lo leímos con reconocimiento de texto y revisamos cada cifra en su página). Arts. 20 (SOAT), 22 (ACPM), 31 (salud), 37 (subsidio de la caja), 48 (IVA Cero), 53 y 59 (gasolina), 56 (boletas), 60, 61, 64, 65 y 66 (renta y quién declara), 62 (dividendos), 77 (ICA y 4 por mil), 78 (empresas y bancos), 130 y 132 (compras por plataformas) y 161 (portátil, celular, compras a Estados Unidos, personas a cargo y patrimonio). Ponencia mayoritaria para segundo debate (Cámara, radicada el 14-dic-2026; PDF escaneado de 294 páginas): arts. 20 y 22 (sin cambios), 45 a 47 (cerveza), 76 (contribución a la energía), 124 (casas matrices) y 161 (fechas y derogatorias); el art. 98 del texto aprobado (normalización) es el 99. Ponencia alternativa de primer debate, p. 35. Ponencia negativa para segundo debate de Jorge Hernán Bastidas (14-dic-2026), sección 2.6, con la estimación de Banco de Bogotá (4-dic-2026).</p>
     <p>Estatuto Tributario vigente, arts. 27, 206, 240, 241, 242, 254-1, 294-3, 296-3, 336, 383, 387, 424, 428 y 592. Ley 100 de 1993, art. 204. Ley 789 de 2002, art. 3. Ley 2277 de 2022, art. 73. Decreto 2497 de 2022. Fasecolda, tarifas del SOAT de 2026. CREG, Circular 339 de 2026. DIAN, vía La República (18-ago-2026). El Universal (16-feb-2026), cuota de las cajas. El Espectador (26-nov-2025). RCN y Valora Analitik (18-nov-2026). Prensa del 4-dic-2026 sobre el primer debate: El Heraldo, El Tiempo, El Colombiano, La República, El País, Actualícese y Blu Radio. Cálculos propios.</p>
     <p>La cuenta se hace en tu celular: sin cookies, sin guardar nada y sin pedirle nada a otros sitios. Sin firma: cópiala y compártela. Versión del 15 de diciembre de 2026.</p>
   </footer>

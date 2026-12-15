@@ -29,11 +29,12 @@
   const origenCon = (nota, ...ids) => `<details class="fuente"><summary>¿De dónde sale?</summary><div>${nota ? `<p>${nota}</p>` : ""}${[...new Set(ids)].map(id => `<p><b>${F[id].titulo}.</b> ${F[id].texto}</p>`).join("")}</div></details>`;
 
   // ---------- estado ----------
+  // Vuelta 14 (15-dic): sale "Lo que baja" (veterinario y bici, pedido del equipo) y entra el recibo de la luz (ponencia, art. 76).
   const CAMPOS = ["sueldo", "cuota", "pareja", "apps", "portatil", "celular", "boletas", "eeuu", "china", "galones", "acpm",
-                  "cervezas", "trago", "cajetillas", "airbnb", "carro", "veterinario", "bici"];
+                  "cervezas", "trago", "cajetillas", "airbnb", "carro", "kwh"];
   const POR_DEFECTO = { cuota: C.CUOTA_POR_PERSONA, portatil: 2000000, celular: 900000, boletas: 400000, eeuu: 300000, china: 400000, galones: 12, acpm: 40,
-                        cervezas: 6, trago: 80000, cajetillas: 3, airbnb: 800000, carro: 80000000, veterinario: 400000, bici: 4000000 };
-  const SIN_MILES = new Set(["galones", "acpm", "cervezas", "cajetillas"]);
+                        cervezas: 6, trago: 80000, cajetillas: 3, airbnb: 800000, carro: 80000000, kwh: 150 };
+  const SIN_MILES = new Set(["galones", "acpm", "cervezas", "cajetillas", "kwh"]);
   const leer = id => Number(($("#" + id).value || "").replace(/\D/g, "")) || 0;
   const valorInicial = id => POR_DEFECTO[id] ? (SIN_MILES.has(id) ? String(POR_DEFECTO[id]) : miles(POR_DEFECTO[id])) : "";
   let tipo = "empleado", personas = 0, ejemplo = null;
@@ -56,7 +57,7 @@
              galones: si("gasolina", leer("galones")), acpm: si("acpm", leer("acpm")),
              apps: tipo === "empleado" ? leer("apps") : 0, cervezas: si("cerveza", leer("cervezas")), trago: si("trago", leer("trago")),
              cajetillas: si("cigarrillo", leer("cajetillas")), airbnb: si("airbnb", leer("airbnb")), carro: si("carro", leer("carro")),
-             veterinario: si("veterinario", leer("veterinario")), bici: si("bici", leer("bici")) };
+             luz: si("luz", leer("kwh")) };
   }
   // Lo que te entra en un año, solo para comparar: 12 sueldos y la prima con contrato; 12 pagos en los demás casos.
   const ingresoAno = e => (e.tipo === "empleado" ? 13 : 12) * e.sueldo;
@@ -76,7 +77,7 @@
                        profesional: "briefcase", contratista: "page_facing_up", "vendedora-informal": "shopping_cart", estudiante: "graduation_cap" };
   const emo = (nombre, clase = "w-6 h-6") => `<img src="emoji/${nombre}.webp" alt="" width="48" height="48" class="${clase}" decoding="async">`;
 
-  const COSAS = ["moto", "gasolina", "acpm", "cerveza", "trago", "cigarrillo", "internet", "portatil", "celular", "boletas", "carro", "airbnb", "veterinario", "bici"];
+  const COSAS = ["luz", "moto", "gasolina", "acpm", "cerveza", "trago", "cigarrillo", "internet", "portatil", "celular", "boletas", "carro", "airbnb"];
   function ponerCosa(cosa, activa) {
     if (activa) cosas.add(cosa); else cosas.delete(cosa);
     $(`#compras [data-cosa="${cosa}"]`).setAttribute("aria-pressed", String(activa));
@@ -94,6 +95,7 @@
       else if (c === "acpm") $("#acpm").value = v;
       else if (c === "cerveza") $("#cervezas").value = v;
       else if (c === "cigarrillo") $("#cajetillas").value = v;
+      else if (c === "luz") $("#kwh").value = v;
       else if (c === "internet") { $("#china").value = v.china ? miles(v.china) : ""; $("#eeuu").value = v.eeuu ? miles(v.eeuu) : ""; }
       else $("#" + c).value = miles(v);
     }
@@ -130,19 +132,21 @@
   // ---------- la factura ----------
   const EMOJI = { salud: "stethoscope", renta: "receipt", cuota: "baby_bottle", soat: "motorcycle", portatil: "laptop", celular: "mobile_phone",
                   boletas: "admission_tickets", compras: "globe_showing_americas", china: "package", gasolina: "fuel_pump", acpm: "delivery_truck", "i-trabajador": "bust_in_silhouette",
-                  cerveza: "beer_mug", trago: "tumbler_glass", cigarrillo: "cigarette", airbnb: "bed", carro: "automobile", veterinario: "dog_face", bici: "bicycle" };
-  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio" };
+                  cerveza: "beer_mug", trago: "tumbler_glass", cigarrillo: "cigarette", airbnb: "bed", carro: "automobile", veterinario: "dog_face", bici: "bicycle",
+                  luz: "receipt" };
+  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio", ponencia: "pill pill-pelea" };
 
   // Todo lo de la factura está en el texto aprobado en primer debate: lo dice una vez la cabeza de la factura, no cada renglón (14-dic).
   // Lo que se pelea (o no) va en una línea corta: primero la etiqueta, después la fuente.
-  function renglon({ id, igual = false, baja = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes }) {
+  function renglon({ id, igual = false, baja = false, pendiente = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes }) {
     const t = igual ? null : R.TRAMITE[id];
-    const caja = igual ? "bg-light-surface-container text-light-on-surface-variant" : baja ? "bg-approved-container text-on-approved-container" : "bg-light-secondary-container text-light-on-secondary-container";
+    const caja = igual ? "bg-light-surface-container text-light-on-surface-variant" : baja ? "bg-approved-container text-on-approved-container"
+      : pendiente ? "bg-pending-container text-on-pending-container" : "bg-light-secondary-container text-light-on-secondary-container";
     return `<li class="renglon" id="mov-${id}">
       <div class="flex items-start gap-2.5">
         <span class="w-9 h-9 rounded flex items-center justify-center shrink-0 ${caja}">${emo(EMOJI[id] || "receipt")}</span>
         <div class="flex-1 min-w-0 flow-root">
-          <div class="float-right ml-3 text-right"><span class="font-mono text-mono-lg tabular-nums block ${igual ? "text-light-on-surface-variant" : baja ? "text-approved" : "text-light-secondary"}">${valor}</span><span class="font-mono text-mono-sm text-light-on-surface-variant">${sub}</span></div>
+          <div class="float-right ml-3 text-right"><span class="font-mono text-mono-lg tabular-nums block ${igual ? "text-light-on-surface-variant" : baja ? "text-approved" : pendiente ? "text-on-pending-container" : "text-light-secondary"}">${valor}</span><span class="font-mono text-mono-sm text-light-on-surface-variant">${sub}</span></div>
           <div class="font-title text-title-md text-light-on-surface">${nombre}</div>
           <div class="font-body text-body-md text-light-on-surface-variant">${detalle}</div>
         </div>
@@ -235,6 +239,10 @@
       case "carro":
         return renglon({ id: "carro", nombre: "Impuesto del carro nuevo", detalle: `de ${pesos(l.precio)}: del 8 % al 10 %, desde 2027`,
           valor: `+${unos(l.reforma)}`, sub: "una vez", fuentes: ["carro"] });
+      case "luz":
+        return renglon({ id: "luz", pendiente: true, nombre: "Recibo de la luz",
+          detalle: `${miles(l.kwh)} kWh al mes: unos $${miles(C.LUZ_POR_KWH)} más por kWh, desde julio de 2027, antes de subsidios`,
+          valor: mas(l.anualPorConfirmar), sub: "al año, por confirmar", fuentes: ["luz"] });
       case "veterinario":
         return renglon({ id: "veterinario", baja: true, nombre: "IVA del veterinario", detalle: `${pesos(l.gasto)} al año: hoy 19 % → sin IVA`,
           valor: `−${unos(-l.anualAprobado)}`, sub: "al año", fuentes: ["veterinario"] });
@@ -302,7 +310,7 @@
     const chips = [];
     if (cobra && (e.tipo === "empleado" || e.tipo === "independiente") && r.renta && Math.abs(r.mes.aprobado) > 0.5)
       chips.push(`<span class="px-3 py-1.5 rounded bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface tabular-nums">De eso, <strong>${pesos(r.mes.aprobado)}</strong> cada mes</span>`);
-    if (p > 0.5) chips.push(`<span class="px-3 py-1.5 rounded bg-pending-container text-on-pending-container font-mono text-mono-sm tabular-nums">Si se confirma lo pendiente: ${pesos(a + p)} al año</span>`);
+    if (p > 0.5) chips.push(`<span class="px-3 py-1.5 rounded bg-pending-container text-on-pending-container font-mono text-mono-sm tabular-nums">Si se aprueba lo pendiente: ${pesos(a + p)} al año</span>`);
     return `<div class="flex flex-col gap-1">
         <span class="font-label text-label-lg text-light-on-surface-variant">${ejemplo === null ? `La reforma te ${ahorra ? "ahorraría" : "costaría"}` : `En el ejemplo, la reforma le ${ahorra ? "ahorraría" : "costaría"}`}</span>
         <div class="flex items-baseline flex-wrap gap-x-2"><span class="font-display text-[42px] leading-[46px] tracking-[-0.03em] font-extrabold sm:text-display-lg tabular-nums ${cobra ? "text-light-secondary" : ahorra ? "text-approved" : "text-light-on-surface-variant"}">${cobra ? pesos(a) : ahorra ? pesos(-a) : "$0"}</span><span class="font-title text-title-lg text-light-on-surface-variant">al año</span></div>
@@ -357,7 +365,7 @@
 
   // La frase de arriba da el dato; el dibujo de abajo hace la comparación (así no se repite).
   function fraseRicos() {
-    return `A ${CON_PATRIMONIO}, la reforma les perdona el impuesto al patrimonio: más de $27 millones al año a cada uno, en promedio.`;
+    return `A ${CON_PATRIMONIO}, la reforma les perdonaría el impuesto al patrimonio: más de $27 millones al año a cada uno, en promedio.`;
   }
 
   // Uno de los más ricos (la gema) = N personas como tú (vuelta 12, pedido del equipo del 15-dic). Es una equivalencia de plata:
@@ -369,13 +377,13 @@
     const figura = conCuenta ? ic("person", "lleno text-light-secondary text-[22px] sm:text-[28px]") : ic("payments", "text-light-secondary text-[22px] sm:text-[28px]");
     const uno = `<div class="flex sm:flex-col items-center gap-3 sm:gap-1 sm:w-40 shrink-0 sm:text-center">
         <span class="w-16 h-16 rounded-lg bg-light-tertiary-container ring-2 ring-light-tertiary flex items-center justify-center shrink-0"><img src="emoji/gem_stone.webp" alt="" width="44" height="44" class="w-11 h-11" decoding="async"></span>
-        <span class="flex flex-col"><b class="font-display text-headline-lg-mobile text-light-tertiary leading-none">1</b><span class="font-label text-label-lg text-light-on-surface">de los más ricos</span>
-        <span class="font-mono text-mono-sm text-light-tertiary">la reforma le perdona $27 millones al año</span></span></div>`;
+        <span class="flex flex-col"><b class="font-display text-headline-lg-mobile text-light-tertiary leading-none">1</b><span class="font-label text-label-lg text-light-on-surface">de los ${miles(C.RICOS.contribuyentesPatrimonio)} más ricos</span>
+        <span class="font-mono text-mono-sm text-light-tertiary">la reforma le perdonaría $27 millones al año</span></span></div>`;
     const igual = `<b class="font-display text-headline-lg-mobile text-light-on-surface self-center sm:mt-4 sm:self-start" aria-hidden="true">=</b>`;
     const ellos = `<div class="flex-1 min-w-0 flex flex-col gap-2">
         <div class="flex items-baseline gap-2 flex-wrap"><b class="font-display text-headline-lg-mobile text-light-secondary leading-none">${miles(n)}</b><span class="font-label text-label-lg text-light-on-surface">${conCuenta ? `personas como ${como}` : "salarios mínimos de un mes"}</span></div>
         <div class="flex flex-wrap" role="img" aria-label="${miles(n)} ${conCuenta ? "figuras de personas" : "billetes"}">${figura.repeat(ver)}</div>${n > TOPE ? `<p class="ayuda">Y ${miles(n - TOPE)} más.</p>` : ""}
-        <span class="font-mono text-mono-sm text-light-secondary">${conCuenta ? `la reforma le cobra a cada una ${pesos(a)} más al año` : "cada uno, $" + miles(C.SM)}</span></div>`;
+        <span class="font-mono text-mono-sm text-light-secondary">${conCuenta ? `la reforma le cobraría a cada una ${pesos(a)} más al año` : "cada uno, $" + miles(C.SM)}</span></div>`;
     return `<div class="flex flex-col sm:flex-row gap-3 sm:gap-4">${uno}${igual}${ellos}</div>
       <p class="ayuda">${conCuenta ? "" : "Pon tus datos para verlo en personas como tú. "}Contamos la cifra baja del promedio del impuesto al patrimonio, $27 millones. Es una comparación de plata: no decimos que una pague la otra.</p>`;
   }
@@ -455,9 +463,10 @@
     $("#nota-iva").innerHTML = r.lineas.some(l => ["portatil", "celular", "boletas", "compras", "gasolina", "trago"].includes(l.id) && l.anualAprobado > 0.5)
       ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿Y la devolución del IVA?</b> La de hoy sigue. La reforma agrega un piloto, IVA Cero, para una muestra de personas en pobreza o vulnerabilidad: puede tardar 18 meses en arrancar.</span></p>${origen("iva_cero")}</div>`) : "";
     // El presidente prometió quitar el SOAT y el ACPM (9-dic), pero siguen en el texto que se va a votar (pedido del equipo, 15-dic).
+    // Vuelta 14: la ponencia para segundo debate (14-dic) los deja igual, arts. 20 y 22 (cotejo del hilo del debate).
     const promesa = r.lineas.filter(l => (l.id === "soat" || l.id === "acpm") && l.anualAprobado > 0.5);
     const dos = promesa.length > 1;
-    $("#nota-promesa").innerHTML = promesa.length ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿El presidente no prometió quitar ${promesa.map(l => l.id === "soat" ? "lo del SOAT de las motos" : "lo del ACPM (diésel)").join(" y ")}?</b> Sí, el 9-dic. Pero ${dos ? "los dos siguen" : "sigue"} en el texto que se va a votar: según la prensa, la ponencia para segundo debate no ${dos ? "los" : "lo"} quitó y deja la decisión al Congreso. Por eso esta cuenta ${dos ? "los" : "lo"} incluye.<small class="block mt-1 text-light-on-surface-variant">El Tiempo, 9-dic; La FM, 14-dic; La República, 15-dic.</small></span></p></div>`) : "";
+    $("#nota-promesa").innerHTML = promesa.length ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿El presidente no prometió quitar del proyecto ${promesa.map(l => l.id === "soat" ? "lo del SOAT para motos" : "lo del ACPM (diésel)").join(" y ")}?</b> Sí: lo prometió el 9 de diciembre. Pero ${dos ? "ambos siguen" : "sigue"} en el texto que se votará: la ponencia para segundo debate ${dos ? "los" : "lo"} deja igual (${dos ? "artículos 20 y 22" : promesa[0].id === "soat" ? "artículo 20" : "artículo 22"}). Por eso esta cuenta ${dos ? "los" : "lo"} incluye.<small class="block mt-1 text-light-on-surface-variant">El Tiempo, 9-dic; ponencia para segundo debate, radicada en la Cámara el 14-dic.</small></span></p></div>`) : "";
     pintarPasos(r, e);
     $("#frase-ricos").textContent = nb(fraseRicos(r));
     $("#cuadros").innerHTML = nb(cuadrosHTML(r));
@@ -641,7 +650,7 @@
   // Días de trabajo para la tarjeta y el texto de WhatsApp: con el sueldo solo en un ejemplo o si la persona marcó mostrarlo.
   const diasTarjeta = e => R.diasDeTrabajo(ultima.r.ano.aprobado, ejemplo !== null || $("#tarjeta-sueldo").checked ? e.sueldo : 0);
   function casoTarjeta(e) {
-    if (ejemplo !== null) { const q = PERSONAS[ejemplo]; return `Ejemplo: ${q.nombre.toLowerCase()}, ${q.que}.`; }
+    if (ejemplo !== null) { const q = PERSONAS[ejemplo]; return `Ejemplo: ${q.nombre.toLowerCase()} · ${q.que}`; }
     const partes = [OFICIO[e.tipo]];
     if (e.personas > 0) partes.push(`${e.personas} ${e.personas === 1 ? "hijo o persona" : "hijos o personas"} a cargo`);
     if (cosas.has("moto")) partes.push("con moto");
@@ -649,7 +658,7 @@
       const m = Math.floor(e.sueldo / 1e6);
       partes.push(m < 1 ? "menos de $1 millón al mes" : `entre $${m} y $${m + 1} millones al mes`);
     }
-    return "Mi caso: " + partes.join(", ") + ".";
+    return "Mi perfil: " + partes.join(" · ");
   }
   // Emojis de "lo que más me sube" (vuelta 13). Solo si la página se abre desde internet: abierta como archivo, el navegador
   // no deja guardar un lienzo con imágenes, y ahí va un círculo de color.
@@ -664,176 +673,157 @@
                       airbnb: "Airbnb y parecidos", carro: "Impuesto del carro nuevo" };
   // El presidente prometió quitarlos (9-dic), pero siguen en el texto que se va a votar: llevan asterisco y nota.
   const PROMESA = new Set(["soat", "acpm"]);
+  // Vuelta 14: diagramación de Gemini (15-dic) con los textos revisados con ChatGPT. Si algo no cabe, se achica en este orden:
+  // tres renglones de "lo que más me sube" → dos, la cifra, y el paso de las figuras.
+  const AJUSTES = [{ filas: 3, cifra: 124, paso: 49 }, { filas: 2, cifra: 124, paso: 49 }, { filas: 2, cifra: 110, paso: 42 },
+                   { filas: 2, cifra: 96, paso: 36 }, { filas: 1, cifra: 88, paso: 30 }];
   async function dibujarTarjeta() {
     await letrasListas();
+    const { r } = ultima;
+    const sube = r.lineas.filter(l => l.anualAprobado > 0.5).sort((x, z) => z.anualAprobado - x.anualAprobado).slice(0, 3);
+    const imgs = await Promise.all(sube.map(l => cargarEmoji(EMOJI[l.id] || "receipt")));
+    let holgura = -1;
+    for (const aj of AJUSTES) { holgura = dibujarCon(aj, sube, imgs); if (holgura >= 0) break; }
+    $("#lienzo-tarjeta").dataset.holgura = Math.round(holgura);   // para las pruebas: si es negativa, el pie entra en la franja de abajo
+    return new Promise(ok => $("#lienzo-tarjeta").toBlob(ok, "image/png"));
+  }
+  function dibujarCon(aj, todas, imgs) {
     const { e, r } = ultima, cv = $("#lienzo-tarjeta"), ctx = cv.getContext("2d");
-    // Tamaño de las historias de Instagram y los estados de WhatsApp (9:16, vuelta 13). Arriba y abajo quedan franjas sin nada
-    // de la cuenta: ahí van los controles de la historia y la etiqueta del enlace.
-    const W = 1080, H = 1920, M = 70, ARRIBA = 210, ABAJO = H - 280, a = r.ano.aprobado, p = r.ano.porConfirmar;
-    const ancho = W - 2 * M, dentro = ancho - 68;
+    // Tamaño de las historias de Instagram y los estados de WhatsApp (9:16). Arriba y abajo quedan franjas de 250 px sin nada:
+    // ahí van los controles de la historia y la etiqueta del enlace.
+    const W = 1080, H = 1920, M = 60, ARRIBA = 250, ABAJO = H - 250, a = r.ano.aprobado, p = r.ano.porConfirmar;
+    const ancho = W - 2 * M, X = M + 36, dentro = ancho - 72;
+    const GRIS = "#4A4D50", GRIS2 = "#52555A", RAYA = "#EBE7DE", BORDE = "#DCD8CE", VERDE = "#047857";
     if (cv.width !== W) cv.width = W;
     if (cv.height !== H) cv.height = H;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillStyle = COL.fondo; ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = "alphabetic";
-    // Cabeza: el nombre y el proyecto, como en la página.
-    let y = ARRIBA + 10;
-    ctx.fillStyle = COL.terracota; ctx.beginPath(); ctx.roundRect(M, y, 58, 58, 13); ctx.fill();
-    ctx.fillStyle = COL.blanco; ctx.font = `700 38px ${MONO}`; ctx.fillText("$", M + 17, y + 43);
-    ctx.fillStyle = COL.tinta; ctx.font = `800 46px ${TIT}`; ctx.fillText(NOMBRE, M + 76, y + 46);
-    ctx.font = `700 22px ${MONO}`;
-    const sello = "PL 477 DE 2026 · PRIMER DEBATE", ws = ctx.measureText(sello).width + 44;
-    ctx.fillStyle = COL.azulClaro; ctx.beginPath(); ctx.roundRect(W - M - ws, y + 5, ws, 48, 24); ctx.fill();
-    ctx.fillStyle = COL.azulOscuro; ctx.fillText(sello, W - M - ws + 22, y + 37);
-    // De qué caso es: el ejemplo, o "mi caso" sin el sueldo salvo que la persona lo marque (y entonces redondeado).
     const ej = ejemplo !== null;
-    ctx.fillStyle = COL.gris; ctx.font = `600 28px ${TXT}`;
-    y = escribir(ctx, casoTarjeta(e), M, y + 58 + 52, ancho, 36) + 30;
-    // Si todo estuviera por confirmar, la cifra grande sería lo pendiente, dicho como condición (hoy no pasa: 15-dic).
+
+    // 1. Cabeza: el cuadro con el signo de pesos y el nombre.
+    let y = ARRIBA;
+    ctx.fillStyle = COL.terracota; ctx.beginPath(); ctx.roundRect(M, y, 58, 58, 15); ctx.fill();
+    ctx.fillStyle = COL.blanco; ctx.font = `700 35px ${TIT}`; ctx.textAlign = "center"; ctx.fillText("$", M + 29, y + 41); ctx.textAlign = "left";
+    ctx.fillStyle = COL.oscuro; ctx.font = `700 40px ${TIT}`; ctx.fillText(NOMBRE, M + 74, y + 43);
+    // 2. De qué caso es: el ejemplo, o "mi perfil" sin el sueldo salvo que la persona lo marque (y entonces redondeado).
+    ctx.fillStyle = GRIS; ctx.font = `600 27px ${TXT}`;
+    y = escribir(ctx, casoTarjeta(e), M, y + 101, ancho, 36) - 36;
+    // 3. Titular. Si todo estuviera por confirmar, la cifra grande sería lo pendiente, dicho como condición.
     const soloPend = a <= 0.5 && p > 0.5, ahorra = !soloPend && a < -0.5;
-    const TITULO = soloPend ? `Si se confirma lo pendiente, la reforma del Gobierno ${ej ? "le" : "me"} costaría`
+    const TITULO = soloPend ? `Si se aprueba lo pendiente, la reforma del Gobierno ${ej ? "le" : "me"} costaría`
       : `La reforma del Gobierno ${ej ? "le" : "me"} ${ahorra ? "ahorraría" : "costaría"}`;
-    let tt = 60;
-    do { ctx.font = `800 ${tt}px ${TIT}`; tt -= 2; } while (ctx.measureText(TITULO).width > ancho && tt >= 46);
-    ctx.fillStyle = COL.tinta;
-    y = escribir(ctx, TITULO, M, y, ancho, 66) - 22;
-    // Abajo se arma de abajo hacia arriba: el pie de fuente va en la franja libre de abajo (si un control de la historia lo
-    // tapa, no se pierde nada de la cuenta) y encima, el llamado con el enlace. Así nunca se pisan.
+    let tt = 48;
+    do { ctx.font = `700 ${tt}px ${TIT}`; tt -= 2; } while (ctx.measureText(TITULO).width > ancho && tt >= 36);
+    ctx.fillStyle = COL.oscuro; const lhT = Math.round((tt + 2) * 1.17);
+    y = escribir(ctx, TITULO, M, y + 69, ancho, lhT) - lhT;
+
+    // 4. Caja blanca: la cifra, los días de trabajo y lo que más le sube.
+    const top = y + 32;
+    const cifra = soloPend ? pesos(p) : a > 0.5 ? pesos(a) : ahorra ? pesos(-a) : "$0";
+    const conDias = a > 0.5 && !soloPend, d = conDias ? diasTarjeta(e) : null;
+    const lineaA = soloPend ? "al año, si se aprueba lo pendiente. Con lo ya aprobado: $0."
+      : conDias ? `al año: ${d.texto} de trabajo${d.propio ? "" : " con salario mínimo"}`
+      : "al año, según el texto aprobado en primer debate.";
+    const luz = r.lineas.some(l => l.id === "luz" && l.anualPorConfirmar > 0.5);
+    const lineaB = !soloPend && p > 0.5 ? `Y ${pesos(p)} más al año si se aprueba ${luz ? "el cobro nuevo a la luz que trae la ponencia" : "lo pendiente"}.` : "";
+    let tam = aj.cifra;
+    while (tam > 72) { ctx.font = `800 ${tam}px ${TIT}`; if (ctx.measureText(cifra).width <= dentro) break; tam -= 4; }
+    // Se dibuja después del borde de la caja, que se conoce al final: primero se mide.
+    ctx.font = `700 31px ${TIT}`; const lA = partir(ctx, lineaA, dentro);
+    ctx.font = `500 22px ${TXT}`; const lB = lineaB ? partir(ctx, lineaB, dentro) : [];
+    const sube = todas.slice(0, aj.filas), conPromesa = sube.some(l => PROMESA.has(l.id)), FILA = 56;
+    ctx.font = `400 19px ${TXT}`;
+    const lPromesa = conPromesa ? partir(ctx, "* El presidente prometió quitarlo, pero sigue en el texto que se va a votar.", dentro) : [];
+    const yCifra = top + 28 + Math.round(tam * 0.86);
+    const yA = top + 28 + Math.round(tam * 1.13) + 28;
+    const finA = yA + (lA.length - 1) * 40, finB = lB.length ? finA + 34 + (lB.length - 1) * 28 : finA;
+    const raya = finB + 36, yEtiqueta = raya + 40, yFilas = yEtiqueta + 24;
+    const finFilas = yFilas + sube.length * FILA, finPromesa = lPromesa.length ? finFilas + 24 + (lPromesa.length - 1) * 24 : finFilas;
+    const abajo = (sube.length ? finPromesa : finB) + 36;
+    caja(ctx, M, top, ancho, abajo - top, COL.blanco, null);
+    ctx.lineWidth = 2; ctx.strokeStyle = BORDE; ctx.stroke();
+    ctx.font = `800 ${tam}px ${TIT}`;
+    ctx.fillStyle = soloPend ? "#B45309" : a > 0.5 ? COL.terracota : ahorra ? VERDE : COL.gris;
+    ctx.fillText(cifra, X, yCifra);
+    ctx.fillStyle = conDias ? COL.terracota : COL.gris; ctx.font = `700 31px ${TIT}`;
+    lA.forEach((l, i) => ctx.fillText(l, X, yA + i * 40));
+    ctx.fillStyle = "#92400E"; ctx.font = `500 22px ${TXT}`;
+    lB.forEach((l, i) => ctx.fillText(l, X, finA + 34 + i * 28));
+    if (sube.length) {
+      ctx.fillStyle = RAYA; ctx.fillRect(X, raya, dentro, 2);
+      ctx.fillStyle = GRIS2; ctx.font = `700 20px ${MONO}`;
+      ctx.fillText(ej ? "LO QUE MÁS LE SUBE AL AÑO:" : "LO QUE MÁS ME SUBE AL AÑO:", X, yEtiqueta);
+      sube.forEach((l, i) => {
+        const yf = yFilas + i * FILA, img = imgs[todas.indexOf(l)];
+        if (img) ctx.drawImage(img, X, yf + 2, 40, 40);
+        else { ctx.fillStyle = COL.terracotaClaro; ctx.beginPath(); ctx.arc(X + 20, yf + 22, 18, 0, 2 * Math.PI); ctx.fill(); }
+        ctx.fillStyle = COL.oscuro; ctx.font = `500 27px ${TXT}`;
+        ctx.fillText((TJ_NOMBRE[l.id] || l.id) + (PROMESA.has(l.id) ? " *" : ""), X + 56, yf + 31);
+        ctx.fillStyle = COL.terracota; ctx.font = `700 28px ${MONO}`; ctx.textAlign = "right";
+        ctx.fillText("+" + pesos(l.anualAprobado), X + dentro, yf + 31); ctx.textAlign = "left";
+        if (i < sube.length - 1) { ctx.fillStyle = RAYA; ctx.fillRect(X, yf + FILA - 5, dentro, 2); }
+      });
+      ctx.fillStyle = GRIS2; ctx.font = `400 19px ${TXT}`;
+      lPromesa.forEach((l, i) => ctx.fillText(l, X, finFilas + 24 + i * 24));
+    }
+
+    // 5. Caja morada: uno de los más ricos (la gema) = N personas como esta, a las que la reforma les cobraría de más lo mismo que
+    //    le perdonaría a él (vuelta 12). Es una equivalencia de plata, no una cuenta de quién paga qué. Si no hay cobro (o es tan
+    //    grande que no llega a 2 personas), cuadritos de $1 millón.
+    const N = a > 0.5 ? Math.floor(PISO / a) : 0, gente = N >= 2, RN = miles(C.RICOS.contribuyentesPatrimonio);
+    const titulo = gente ? `La reforma le perdonaría a uno de los ${RN} más ricos lo que ${miles(N)} personas como ${ej ? "esta pagarían" : "yo pagaríamos"} de más.`
+      : `A cada uno de los ${RN} más ricos, la reforma le perdonaría más de $27 millones al año.`;
+    const leyenda = `Los ${RN} tienen más de $3.771 millones en bienes. La reforma les quitaría el impuesto al patrimonio: más de $27 millones al año a cada uno, en promedio.${gente ? "" : " Cada cuadrito vale $1 millón."}`;
+    const topM = abajo + 20, GEMA = 96, izq = gente ? GEMA + 62 : 0, anchoF = dentro - izq, total = gente ? N : Math.floor(PISO / 1e6);
+    // Las figuras: el paso más grande (hasta el del ajuste) con el que caben todas en tres renglones de 40 px.
+    let paso = aj.paso, cols, filas, alto;
+    const medir = s => { const lado = Math.round(s * 0.69), dy = Math.round(s * 0.82); cols = Math.max(1, Math.floor((anchoF + s - lado) / s)); filas = Math.ceil(total / cols); alto = (filas - 1) * dy + lado; return { lado, dy }; };
+    let m = medir(paso);
+    while (alto > 116 && paso > 8) m = medir(--paso);
+    const caben = alto > 116 ? cols * Math.max(1, Math.floor((116 - m.lado) / m.dy) + 1) : total;
+    if (caben < total) { filas = Math.ceil(caben / cols); alto = (filas - 1) * m.dy + m.lado; }
+    const altoCuadros = Math.max(alto, gente ? GEMA : 0);
+    ctx.font = `700 34px ${TIT}`; const lTit = partir(ctx, titulo, dentro);
+    ctx.font = `400 22px ${TXT}`; const lLey = partir(ctx, leyenda + (caben < total ? ` No caben todas: son ${miles(total)}.` : ""), dentro);
+    const yFig = topM + 28, yTit = yFig + altoCuadros + 20 + 31, yLey = yTit + (lTit.length - 1) * 42 + 46;
+    const abajoM = yLey + (lLey.length - 1) * 30 + 40;
+    caja(ctx, M, topM, ancho, abajoM - topM, COL.moradoClaro, null);
+    if (gente) {
+      gema(ctx, X, yFig + Math.max(0, Math.round((altoCuadros - GEMA) / 2)), GEMA);
+      ctx.fillStyle = COL.oscuro; ctx.font = `800 48px ${TIT}`; ctx.textAlign = "center";
+      ctx.fillText("=", X + GEMA + 31, yFig + altoCuadros / 2 + 17); ctx.textAlign = "left";
+    }
+    const fx = X + izq, fy = yFig + Math.max(0, Math.round((altoCuadros - alto) / 2));
+    for (let i = 0; i < caben; i++) {
+      const x = fx + (i % cols) * paso, yf = fy + Math.floor(i / cols) * m.dy;
+      if (gente) persona(ctx, x, yf, m.lado, COL.terracota);
+      else { ctx.fillStyle = COL.morado; ctx.beginPath(); ctx.roundRect(x, yf, m.lado, m.lado, Math.max(2, m.lado / 4)); ctx.fill(); }
+    }
+    ctx.fillStyle = COL.morado; ctx.font = `700 34px ${TIT}`;
+    lTit.forEach((l, i) => ctx.fillText(l, X, yTit + i * 42));
+    ctx.fillStyle = COL.oscuro; ctx.font = `400 22px ${TXT}`;
+    lLey.forEach((l, i) => ctx.fillText(l, X, yLey + i * 30));
+
+    // 6. Llamado (caja oscura) con el enlace en una pastilla verde, y 7. el pie con las fuentes.
+    const topL = abajoM + 20;
+    ctx.font = `700 31px ${TIT}`; const lLlamado = partir(ctx, "Todavía no es ley. Mira cuánto te toca a ti y pásala:", dentro);
+    const yPill = topL + 82 + (lLlamado.length - 1) * 40, abajoL = yPill + 58 + 36;
+    caja(ctx, M, topL, ancho, abajoL - topL, COL.oscuro, null, 28);
+    ctx.fillStyle = COL.blanco;
+    lLlamado.forEach((l, i) => ctx.fillText(l, X, topL + 54 + i * 40));
+    ctx.font = `700 25px ${MONO}`;
+    const wu = Math.min(dentro, ctx.measureText(ENLACE_CORTO).width + 48);
+    ctx.fillStyle = VERDE; ctx.beginPath(); ctx.roundRect(X, yPill, wu, 58, 16); ctx.fill();
+    ctx.fillStyle = COL.blanco; ctx.fillText(ENLACE_CORTO, X + 24, yPill + 38);
     // Los artículos de la reforma que usa la tarjeta: los de siempre más los de las compras de esta cuenta.
     const ART = { trago: 40, cigarrillo: 44, cerveza: 46, bici: 50, carro: 72, airbnb: 76 };
     const arts = [...new Set([20, 22, 31, 37, 53, 56, 60, 61, 66, 161, ...r.lineas.map(l => ART[l.id]).filter(Boolean)])].sort((x, z) => x - z);
-    const PIE = `Fuente: texto aprobado en primer debate de la reforma del Gobierno (Ley de Rescate Económico, publicado el 11-dic-2026), arts. ${arts.slice(0, -1).join(", ")} y ${arts[arts.length - 1]}. Patrimonio: DIAN, vía La República (18-ago-2026). Cálculos propios: cada cifra, con su fuente, está en la calculadora.`;
-    ctx.font = `400 21px ${TXT}`; const lPie = partir(ctx, PIE, ancho);
-    ctx.font = `800 38px ${TIT}`; const lLlamado = partir(ctx, "Todavía no es ley. Haz tu cuenta y pásala:", dentro);
-    const altoLlamado = 66 + (lLlamado.length - 1) * 48 + 20 + 62 + 30;
-    const topeLlamado = ABAJO - altoLlamado;
-
-    // La cifra y, en la misma caja, los días de trabajo (vuelta 12). En "mi caso" los días se cuentan con el sueldo solo si la
-    // persona marcó mostrarlo; si no, con el salario mínimo, para que no dejen adivinar el sueldo.
-    const cifra = soloPend ? pesos(p) : a > 0.5 ? pesos(a) : ahorra ? pesos(-a) : "$0";
-    const conDias = a > 0.5 && !soloPend, d = conDias ? diasTarjeta(e) : null;
-    const lineaA = soloPend ? "al año, si se confirma lo pendiente. Con lo ya aprobado: $0."
-      : conDias ? `al año: ${d.texto} de trabajo${d.propio ? "" : " con salario mínimo"}, solo para pagar la reforma.`
-      : `al año, según el texto aprobado en primer debate.`;
-    const lineaB = conDias ? `Se suman a los días que ya ${ej ? "trabaja" : "trabajo"} para pagar los impuestos de hoy.${p > 0.5 ? ` Y ${pesos(p)} más si se confirma lo pendiente.` : ""}`
-      : !soloPend && p > 0.5 ? `Y ${pesos(p)} más si se confirma lo pendiente.` : "";
-    ctx.font = `800 32px ${TIT}`; const lA = partir(ctx, lineaA, ancho - 80);
-    ctx.font = `500 24px ${TXT}`; const lB = lineaB ? partir(ctx, lineaB, ancho - 80) : [];
-    const altoCifra = tam => Math.round(tam * 1.05) + 56 + (lA.length - 1) * 40 + (lB.length ? 34 + (lB.length - 1) * 31 : 0) + 28;
-
-    // Lo que más le sube (vuelta 13): hasta tres renglones de la factura, con su emoji y lo que suben al año.
-    const sube = r.lineas.filter(l => l.anualAprobado > 0.5).sort((x, z) => z.anualAprobado - x.anualAprobado).slice(0, 3);
-    const imgs = await Promise.all(sube.map(l => cargarEmoji(EMOJI[l.id] || "receipt")));
-    const conPromesa = sube.some(l => PROMESA.has(l.id)), FILA = 56;
-    ctx.font = `500 22px ${TXT}`;
-    const lPromesa = conPromesa ? partir(ctx, "* El presidente prometió quitarlo, pero sigue en el texto que se va a votar.", ancho - 60) : [];
-    const altoSube = sube.length ? 60 + sube.length * FILA + (lPromesa.length ? 4 + lPromesa.length * 28 : 0) + 14 : 0;
-    const conSube = altoSube ? altoSube + 18 : 0;
-
-    // Los más ricos: uno de ellos (la gema) = N personas como esta, a las que la reforma les cobra de más lo mismo que le perdona
-    // a él (vuelta 12). Es una equivalencia de plata, no una cuenta de quién paga qué. Si no hay cobro (o es tan grande que no
-    // llega a 2 personas), cuadritos de $1 millón.
-    const N = a > 0.5 ? Math.floor(PISO / a) : 0, gente = N >= 2;
-    const titulo = gente ? `A uno de los más ricos le perdona lo que les cobra de más a ${miles(N)} personas como ${ej ? "esta" : "yo"}.`
-      : "A cada uno de los más ricos, la reforma le perdona más de $27 millones al año.";
-    const leyenda = `Es el impuesto al patrimonio de los ${miles(C.RICOS.contribuyentesPatrimonio)} que tienen más de $3.771 millones en bienes: más de $27 millones al año a cada uno, en promedio.${gente ? "" : " Cada cuadrito vale $1 millón."}`;
-    ctx.font = `800 36px ${TIT}`; const lTit = partir(ctx, titulo, dentro);
-    ctx.font = `500 24px ${TXT}`; const lLey = partir(ctx, leyenda, dentro);
-    const fijo = 58 + (lTit.length - 1) * 44 + 24 + 36 + (lLey.length - 1) * 31 + 26;
-    let GEMA = 100;
-    const minFig = () => (gente ? GEMA + 32 : 48);
-    // La cifra, del tamaño más grande que cabe a lo ancho y deja sitio a la caja morada.
-    // Primero se achica la cifra hasta 120, después la gema hasta 76, y solo entonces las dos hasta su mínimo.
-    let tam = soloPend ? 120 : 150;
-    const anchoCifra = t => { ctx.font = `800 ${t}px ${TIT}`; return ctx.measureText(cifra).width + 80; };
-    const sobra = t => topeLlamado - 20 - (y + altoCifra(t) + 18 + conSube) - fijo - minFig();
-    while (tam > 120 && (anchoCifra(tam) > ancho || sobra(tam) < 0)) tam -= 6;
-    while (GEMA > 76 && sobra(tam) < 0) GEMA -= 4;
-    while (tam > 72 && (anchoCifra(tam) > ancho || sobra(tam) < 0)) tam -= 6;
-    while (GEMA > 56 && sobra(tam) < 0) GEMA -= 4;
-    const altoC = altoCifra(tam);
-    caja(ctx, M, y, ancho, altoC, COL.blanco, COL.raya);
-    ctx.font = `800 ${tam}px ${TIT}`;
-    ctx.fillStyle = soloPend ? "#B45309" : a > 0.5 ? COL.terracota : ahorra ? "#047857" : COL.gris;
-    let yc = y + Math.round(tam * 0.95) + 24;
-    ctx.fillText(cifra, M + 40, yc);
-    yc += Math.round(tam * 0.1) + 32;
-    ctx.fillStyle = conDias ? COL.terracota : COL.gris; ctx.font = `800 32px ${TIT}`;
-    for (const l of lA) { ctx.fillText(l, M + 40, yc); yc += 40; }
-    ctx.fillStyle = COL.gris; ctx.font = `500 24px ${TXT}`; yc -= 4;
-    for (const l of lB) { ctx.fillText(l, M + 40, yc); yc += 31; }
-    y += altoC + 18;
-
-    if (sube.length) {
-      caja(ctx, M, y, ancho, altoSube, COL.blanco, COL.raya);
-      ctx.fillStyle = COL.terracota; ctx.font = `700 22px ${MONO}`;
-      ctx.fillText(ej ? "LO QUE MÁS LE SUBE, AL AÑO" : "LO QUE MÁS ME SUBE, AL AÑO", M + 30, y + 44);
-      let yf = y + 60;
-      sube.forEach((l, i) => {
-        const ix = M + 30, iy = yf + 6;
-        if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, 44, 44);
-        else { ctx.fillStyle = COL.terracotaClaro; ctx.beginPath(); ctx.arc(ix + 22, iy + 22, 20, 0, 2 * Math.PI); ctx.fill(); }
-        ctx.fillStyle = COL.tinta; ctx.font = `600 30px ${TXT}`;
-        ctx.fillText((TJ_NOMBRE[l.id] || l.id) + (PROMESA.has(l.id) ? " *" : ""), ix + 62, iy + 32);
-        ctx.fillStyle = COL.terracota; ctx.font = `700 30px ${MONO}`; ctx.textAlign = "right";
-        ctx.fillText("+" + pesos(l.anualAprobado), W - M - 30, iy + 32); ctx.textAlign = "left";
-        if (i < sube.length - 1) { ctx.fillStyle = COL.raya; ctx.fillRect(ix, yf + FILA - 1, ancho - 60, 2); }
-        yf += FILA;
-      });
-      ctx.fillStyle = COL.gris; ctx.font = `500 22px ${TXT}`; yf += 26;
-      for (const l of lPromesa) { ctx.fillText(l, M + 30, yf); yf += 28; }
-      y += conSube;
-    }
-
-    const disp = topeLlamado - 20 - y, dispC = disp - fijo;
-    // A la izquierda, la gema y el signo igual; a la derecha, las figuras, del tamaño más grande que deje caber todas.
-    const izq = gente ? GEMA + 72 : 0, anchoF = dentro - izq, total = gente ? N : Math.floor(PISO / 1e6);
-    let paso, lado, cols, filas;
-    for (paso = 76; paso >= 8; paso--) {
-      lado = paso - Math.max(3, Math.round(paso * 0.2));
-      cols = Math.floor((anchoF + paso - lado) / paso); filas = Math.ceil(total / cols);
-      if (filas * paso - (paso - lado) <= dispC) break;
-    }
-    if (paso < 8) { paso = 8; lado = 5; cols = Math.floor((anchoF + 3) / 8); filas = Math.max(1, Math.floor((dispC - 34 + 3) / 8)); } // 34: el renglón de "no caben todas"
-    const caben = Math.min(total, cols * filas), altoFig = Math.ceil(caben / cols) * paso - (paso - lado);
-    const altoCuadros = Math.max(altoFig, minFig());
-    ctx.font = `500 24px ${TXT}`;
-    const lFalta = caben < total ? partir(ctx, `No caben todas: son ${miles(total)}.`, dentro) : [];
-    const altoCaja = fijo + altoCuadros + lFalta.length * 31;
-    cv.dataset.holgura = Math.round(disp - altoCaja);   // para las pruebas: si es negativa, la caja morada pisa el llamado
-    const yCaja = y + Math.max(0, Math.round((disp - altoCaja) / 2));
-    caja(ctx, M, yCaja, ancho, altoCaja, COL.moradoClaro, null);
-    ctx.fillStyle = COL.moradoOscuro; ctx.font = `800 36px ${TIT}`;
-    let yy = yCaja + 58;
-    for (const l of lTit) { ctx.fillText(l, M + 34, yy); yy += 44; }
-    const cx = M + 34, cy = yy - 44 + 24;
-    if (gente) {
-      gema(ctx, cx, cy, GEMA);
-      ctx.fillStyle = COL.moradoOscuro; ctx.font = `700 22px ${MONO}`; ctx.fillText("1 de ellos", cx, cy + GEMA + 26);
-      ctx.textAlign = "center"; ctx.fillStyle = COL.tinta; ctx.font = `800 60px ${TIT}`; ctx.fillText("=", cx + GEMA + 36, cy + GEMA / 2 + 20);
-      ctx.textAlign = "left";
-    }
-    const fx = cx + izq, fy = cy + (gente ? Math.max(0, Math.round((GEMA - altoFig) / 2)) : 0);
-    for (let i = 0; i < caben; i++) {
-      const x = fx + (i % cols) * paso, yf = fy + Math.floor(i / cols) * paso;
-      if (gente) persona(ctx, x, yf, lado, COL.terracota);
-      else { ctx.fillStyle = COL.morado; ctx.beginPath(); ctx.roundRect(x, yf, lado, lado, Math.max(2, lado / 4)); ctx.fill(); }
-    }
-    ctx.fillStyle = COL.tinta; ctx.font = `500 24px ${TXT}`;
-    yy = cy + altoCuadros + 36;
-    for (const l of lLey.concat(lFalta)) { ctx.fillText(l, M + 34, yy); yy += 31; }
-    // Llamado (caja oscura, como el botón de la página) con el enlace en grande, y el pie.
-    caja(ctx, M, topeLlamado, ancho, altoLlamado, COL.oscuro, null, 28);
-    ctx.fillStyle = COL.claro; ctx.font = `800 38px ${TIT}`;
-    let yl = topeLlamado + 66;
-    for (const l of lLlamado) { ctx.fillText(l, M + 34, yl); yl += 48; }
-    ctx.font = `700 40px ${MONO}`;
-    const wu = Math.min(dentro, ctx.measureText(ENLACE_CORTO).width + 48), yPill = topeLlamado + 66 + (lLlamado.length - 1) * 48 + 20;
-    ctx.fillStyle = COL.blanco; ctx.beginPath(); ctx.roundRect(M + 34, yPill, wu, 62, 31); ctx.fill();
-    ctx.fillStyle = COL.terracota; ctx.fillText(ENLACE_CORTO, M + 34 + 24, yPill + 44);
-    ctx.font = `400 21px ${TXT}`; ctx.fillStyle = COL.gris;
-    let yp = ABAJO + 40;
-    for (const l of lPie) { ctx.fillText(l, M, yp); yp += 27; }
-    return new Promise(ok => cv.toBlob(ok, "image/png"));
+    const PIE = `Fuente: texto aprobado en primer debate de la reforma del Gobierno (Ley de Rescate Económico, publicado el 11-dic-2026), arts. ${arts.slice(0, -1).join(", ")} y ${arts[arts.length - 1]}${luz ? "; la luz, ponencia para segundo debate, art. 76" : ""}. Patrimonio: DIAN, vía La República (18-ago-2026). Cálculos propios: cada cifra, con su fuente, está en la calculadora.`;
+    ctx.font = `400 19px ${TXT}`; ctx.fillStyle = GRIS2;
+    const lPie = partir(ctx, PIE, ancho);
+    const yPie = abajoL + 22 + 19;
+    lPie.forEach((l, i) => ctx.fillText(l, M, yPie + i * 26));
+    return ABAJO - (yPie + (lPie.length - 1) * 26 + 7);
   }
 
   // ---------- compartir ----------
@@ -853,11 +843,11 @@
     const quien = ej ? `En el ejemplo de ${PERSONAS[ejemplo].quien}, la reforma del Gobierno le ${verbo}` : `La reforma del Gobierno me ${verbo}`;
     return [
       `*${NOMBRE} ¿Cuánto te costaría la reforma del Gobierno?*`,
-      Math.abs(a) > 0.5 ? `${quien} *${pesos(Math.abs(a))} al año*, según el texto aprobado en primer debate.` : `${quien} $0 al año con lo que puse.`,
-      ...(a > 0.5 ? [`Son ${d.texto} de trabajo al año${d.propio ? "" : " con salario mínimo"}, solo para pagar la reforma, además de los que ya ${ej ? "trabaja" : "trabajo"} para pagar los impuestos de hoy.`] : []),
-      n >= 2 ? `Lo que la reforma le perdona a uno de los más ricos (el impuesto al patrimonio, más de $27 millones al año) es lo que les cobra de más a *${miles(n)} personas como ${ej ? "esa" : "yo"}*.`
-        : `A cada uno de ${CON_PATRIMONIO} le perdona el impuesto al patrimonio: más de $27 millones al año, en promedio.`,
-      "Todavía no es ley: faltan las votaciones finales en el Senado y la Cámara.",
+      Math.abs(a) > 0.5 ? `${quien} *${pesos(Math.abs(a))} al año*${a > 0.5 ? `: ${d.texto} de trabajo${d.propio ? "" : " con salario mínimo"}` : ""}, según el texto aprobado en primer debate.` : `${quien} $0 al año con lo que puse.`,
+      ...(r.ano.porConfirmar > 0.5 && r.lineas.some(l => l.id === "luz") ? [`Si se aprueba el cobro nuevo a la luz que trae la ponencia, serían ${pesos(r.ano.porConfirmar)} más al año.`] : []),
+      n >= 2 ? `La reforma le perdonaría a uno de los ${miles(C.RICOS.contribuyentesPatrimonio)} más ricos (los que tienen más de $3.771 millones en bienes) lo que *${miles(n)} personas como ${ej ? "esa pagarían" : "yo pagaríamos"}* de más.`
+        : `A cada uno de ${CON_PATRIMONIO} la reforma le perdonaría el impuesto al patrimonio: más de $27 millones al año, en promedio.`,
+      "Todavía no es ley: faltan las votaciones finales en el Senado y la Cámara de Representantes.",
       tieneEnlace() ? `Haz tu cuenta: ${enlace()}` : "Haz tu cuenta en la calculadora (pide el enlace a quien te pasó esto).",
     ].join("\n");
   }

@@ -15,6 +15,7 @@
   const dec = (n, d = 1) => n.toFixed(d).replace(".", ",").replace(/,0+$/, "");
   const [PISO] = C.RICOS.promedioPatrimonio;
   const CON_PATRIMONIO = `los ${miles(C.RICOS.contribuyentesPatrimonio)} que tienen más de $3.771 millones en bienes`;
+  const RICOS_N = miles(C.RICOS.contribuyentesPatrimonio);   // "los 34.229 más ricos": siempre con su cifra
 
   // Qué se pelea en las votaciones finales (plenarias), según la nota del primer debate
   // (analisis/2026-12-08-primer-debate-que-cambio.md, sección 5). Solo lo que alguien anunció en público.
@@ -25,8 +26,11 @@
     boletas: { estado: "pelea", etiqueta: "Se pelea", texto: "El Partido Liberal se opone al IVA de las boletas (El Tiempo, 7-dic)." },
     // 9-dic: el presidente anunció en X que el SOAT y el ACPM "no va" (El Tiempo, El Espectador). Siguen en el texto aprobado,
     // y desde el 14-dic cuentan como aprobados (decisión del equipo); el anuncio queda como nota.
-    acpm: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se va a votar: el Congreso decide si lo saca (El Tiempo, 9-dic; La FM, 14-dic; La República, 15-dic)." },
-    soat: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se va a votar: el Congreso decide si lo saca (El Tiempo, 9-dic; La FM, 14-dic; La República, 15-dic)." },
+    // 15-dic (vuelta 14): la ponencia para segundo debate (radicada el 14-dic) los deja idénticos, arts. 20 y 22 (cotejo del hilo del debate).
+    acpm: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se votará: la ponencia para segundo debate lo deja igual (art. 22). El Congreso decide si lo saca." },
+    soat: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se votará: la ponencia para segundo debate lo deja igual (art. 20). El Congreso decide si lo saca." },
+    // Nuevo en la ponencia para segundo debate (art. 76, pp. 94-96 del PDF): no está en el texto aprobado, va por confirmar.
+    luz: { estado: "ponencia", etiqueta: "Nuevo en la ponencia que se vota", texto: "No estaba en el texto aprobado en primer debate: lo agregó la ponencia para segundo debate (art. 76, 14-dic). Si las plenarias lo aprueban, se cobra desde julio de 2027." },
     // Proposición 066 del senador Ariel Ávila (18-nov), informe de ponencia, p. 41: no se recogió (pieza 2026-12-08-celular-de-un-millon, FR).
     portatil: { estado: "nadie", etiqueta: "Nadie lo pelea", texto: "El senador Ariel Ávila propuso dejar sin IVA los computadores y celulares baratos (18-nov) y no se recogió. Si nadie presiona, pasa." },
     // 15-dic: el proyecto de tabaco (PL 243 de 2026 Senado, 136 de 2025 Cámara), conciliado el 1-dic, espera la firma del presidente.
@@ -35,7 +39,7 @@
   };
   const NOMBRE_CORTO = { salud: "la salud", renta: "la renta y el tope para declarar", cuota: "el subsidio de la caja", soat: "el SOAT de la moto",
                          portatil: "el IVA del portátil", celular: "el IVA del celular", boletas: "el IVA de las boletas",
-                         acpm: "el precio del ACPM", gasolina: "el IVA de la gasolina", compras: "el IVA de las compras a Estados Unidos",
+                         acpm: "el precio del ACPM", luz: "el cobro nuevo a la luz", gasolina: "el IVA de la gasolina", compras: "el IVA de las compras a Estados Unidos",
                          cerveza: "la cerveza", trago: "el IVA del trago", cigarrillo: "el impuesto del cigarrillo", airbnb: "el impuesto de Airbnb",
                          carro: "el impuesto del carro nuevo", veterinario: "el IVA del veterinario", bici: "el IVA de la bici" };
   // Lo que el Gobierno anunció que quita (9-dic), dicho como medida y no como cosa.
@@ -72,33 +76,35 @@
     const pendientes = r.lineas.filter(l => l.anualPorConfirmar > 0.5).map(l => NOMBRE_CORTO[l.id] || "lo pendiente");
 
     // Vuelta 13 (pedido del equipo, 15-dic): en cada paso, la cifra y el título se leen juntos como una sola frase
-    // ("9,4 días" + "de trabajo al año, solo para pagar la reforma"); el texto solo explica.
+    // ("9,4 días" + "de trabajo al año te costaría la reforma"); el texto solo explica. Vuelta 14: redacción revisada con
+    // ChatGPT (condicional en todo, porque todavía no es ley).
+    const siSeAprueba = p > 0.5 ? ` Si se aprueba ${y(pendientes)}, serían ${plata(p)} más al año.` : "";
     // 1. Concreto
     const rebajas = r.lineas.filter(l => l.anualAprobado < -0.5).map(l => NOMBRE_CORTO[l.id] || "una rebaja");
     salida.push(cobra ? {
       paso: 1, modo: "concreto", cifra: d.texto, dias: d.dias,
-      titulo: `de trabajo al año${d.propio ? "" : " con salario mínimo"}, solo para pagar la reforma`,
-      texto: `La reforma ${v.costaria} ${plata(a)} al año, o ${miles(pasajes(a))} pasajes de TransMilenio. Lo que más pesa: ${NOMBRE_CORTO[mayor.id] || "lo de la factura"}.`,
+      titulo: `de trabajo al año${d.propio ? "" : " con salario mínimo"} ${v.te} costaría la reforma`,
+      texto: `La reforma ${v.costaria} ${plata(a)} al año, o ${miles(pasajes(a))} pasajes de TransMilenio. Lo que más pesa: ${NOMBRE_CORTO[mayor.id] || "lo de la factura"}.${siSeAprueba}`,
     } : a < -0.5 ? {
       paso: 1, modo: "concreto", cifra: plata(-a),
       titulo: `menos al año ${v.te} cobraría la reforma`,
-      texto: `Con lo que hay en la cuenta, pesa más lo que baja: ${y(rebajas)}.`,
+      texto: `Con lo que hay en la cuenta, pesa más lo que baja: ${y(rebajas)}.${siSeAprueba}`,
     } : {
       paso: 1, modo: "concreto", cifra: "$0",
-      titulo: `más ${v.te} cobra la reforma con lo que hay en esta cuenta`,
-      texto: `En esta cuenta, la reforma no ${v.te} cobra más${p > 0.5 ? `; lo que está por confirmar (${y(pendientes)}) sumaría ${plata(p)} al año` : ""}.`,
+      titulo: `más ${v.te} cobraría la reforma con lo que hay en esta cuenta`,
+      texto: `Con lo ya aprobado, la reforma no ${v.te} cobraría más.${siSeAprueba}`,
     });
     // 2. Pictórico: lo que le perdona a uno de los más ricos, contado en personas como tú (pedido del equipo, 15-dic: que se vea que
     //    le sube a la mayoría y le perdona a una minoría). Es una equivalencia de plata, no una cuenta de quién paga qué.
     const comoTu = voz === "tu" ? "tú" : voz === "caso" ? persona.quien : "la del ejemplo";
     salida.push(cobra && veces >= 2 ? {
       paso: 2, modo: "pictorico", cifra: `${miles(veces)} personas`, veces, como: comoTu, porPersona: plata(a),
-      titulo: `como ${comoTu} pagan de más, entre todas, lo mismo que la reforma le perdona a uno de los más ricos`,
+      titulo: `como ${comoTu} pagarían de más lo que la reforma le perdonaría a uno de los ${RICOS_N} más ricos`,
       // En los videos solo se oye el texto: ahí la comparación va también en el texto (en la página la dicen la cifra, el título y el dibujo).
-      texto: `${voz === "caso" ? `${miles(veces)} personas como ${comoTu} pagan de más, entre todas, lo mismo que la reforma le perdona a uno de los más ricos. ` : ""}Es el impuesto al patrimonio: más de $27 millones al año, en promedio, a cada uno de ${CON_PATRIMONIO}. Le sube a la mayoría y le perdona a una minoría.`,
+      texto: `${voz === "caso" ? `${miles(veces)} personas como ${comoTu} pagarían de más lo que la reforma le perdonaría a uno de los ${RICOS_N} más ricos. ` : ""}Los ${RICOS_N} tienen más de $3.771 millones en bienes. La reforma les quitaría el impuesto al patrimonio: más de $27 millones al año a cada uno, en promedio. Le sube a la mayoría y le perdona a una minoría.`,
     } : {
       paso: 2, modo: "pictorico", cifra: "$27 millones", veces: 0,
-      titulo: "al año le perdona la reforma a cada uno de los más ricos, en promedio",
+      titulo: `al año le perdonaría la reforma a cada uno de los ${RICOS_N} más ricos, en promedio`,
       texto: `Es el impuesto al patrimonio de ${CON_PATRIMONIO}: ${miles(Math.floor(PISO / C.SM))} meses de salario mínimo.`,
     });
     // 3. Abstracto: en proporción de lo que entra en el año. Lo que la reforma te cobra frente a lo que le perdona a quien vive de
@@ -114,10 +120,10 @@
                           ...(menosQueTu ? [{ quien: "Él, como persona, en total", valor: totalRico, signo: "", rico: true, claro: true }] : [])] : null;
     salida.push({
       paso: 3, modo: "abstracto", cifra: pct ? `${pct} %` : perdona, barras,
-      titulo: pct ? `de lo que ${v.entra} en el año ${v.te} cobraría la reforma` : "al año le perdona la reforma a quien vive de dividendos",
+      titulo: pct ? `de lo que ${v.entra} al año ${v.te} cobraría la reforma` : "al año le perdonaría la reforma a quien vive de dividendos",
       texto: pct
-        ? `${voz === "caso" ? `La reforma ${v.te} cobraría el ${pct} % de lo que ${v.entra} en el año. ` : ""}A quien recibe $2.000 millones al año en dividendos (y tiene $20.000 millones), le perdona el ${rico} % de lo que le entra.`
-          + (menosQueTu ? ` Como persona, en total pagaría el ${dec(totalRico)} %: menos de lo que la reforma ${v.te} sube ${aTi}.` : "")
+        ? `${voz === "caso" ? `La reforma ${v.te} cobraría el ${pct} % de lo que ${v.entra} en el año. ` : ""}A quien recibe $2.000 millones al año en dividendos (y tiene $20.000 millones), la reforma le perdonaría el ${rico} % de lo que le entra.`
+          + (menosQueTu ? ` Como persona, en total pagaría el ${dec(totalRico)} %: menos de lo que la reforma ${v.te} subiría ${aTi}.` : "")
         : `Es lo que deja de pagar, entre patrimonio y dividendos, quien recibe $2.000 millones al año en dividendos (y tiene $20.000 millones): el ${rico} % de lo que le entra.`,
     });
     // 4. Acción
@@ -127,9 +133,10 @@
     let texto = "";
     if (pelea.length) texto += `${v.deTu}, se pelea ${y(pelea)}. `;
     if (nadie.length) texto += `Nadie está peleando ${y(nadie)}: si nadie presiona, pasa. `;
-    if (anuncio.length) texto += `El presidente prometió quitar ${y(anuncio)}, pero ${anuncio.length > 1 ? "siguen" : "sigue"} en el texto que se va a votar: el Congreso decide. `;
+    if (anuncio.length) texto += `El presidente prometió quitar ${y(anuncio)}, pero ${anuncio.length > 1 ? "siguen" : "sigue"} en el texto que se votará: el Congreso decide. `;
+    if (r.lineas.some(l => l.id === "luz")) texto += "La ponencia que se vota agrega un cobro nuevo a la luz, desde julio de 2027. ";
     texto += "Haz la cuenta con alguien y pregunten cómo votarán sus congresistas.";
-    salida.push({ paso: 4, modo: "accion", cifra: "Todavía no es ley", titulo: "porque faltan las votaciones finales en el Senado y la Cámara", texto });
+    salida.push({ paso: 4, modo: "accion", cifra: "Todavía no es ley", titulo: "porque faltan las votaciones finales en el Senado y la Cámara de Representantes", texto });
     return salida;
   }
 

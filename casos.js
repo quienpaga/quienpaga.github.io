@@ -22,7 +22,7 @@
     const k = p.cosas, net = k.internet || {};
     return { tipo: p.tipo, sueldo: p.sueldo, personas: p.tipo === "empleado" ? (p.personas || 0) : 0, pareja: 0, cuota: C.CUOTA_POR_PERSONA,
              moto: k.moto || "no", portatil: k.portatil || 0, celular: k.celular || 0, boletas: k.boletas || 0,
-             comprasEEUU: net.eeuu || 0, comprasChina: net.china || 0, galones: k.gasolina || 0, acpm: k.acpm || 0 };
+             comprasEEUU: net.eeuu || 0, comprasChina: net.china || 0, galones: k.gasolina || 0, acpm: k.acpm || 0, luz: k.luz || 0 };
   }
 
   const API = { PERSONAS, entradaDe };
