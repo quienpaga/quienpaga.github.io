@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Privacidad (vuelta 14): la página solo carga archivos propios y no le dice a otros sitios de dónde viene la gente.
+     Nada de lo que se escribe sale del navegador: no hay formularios que envíen, ni pedidos a otros sitios. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>¿Quién paga? Calculadora de la reforma del Gobierno</title>
+<meta name="claude:search" content="Calculadora de la reforma tributaria colombiana de 2026 (¿Quién paga?). La persona arma su perfil (cómo trabaja, cuánto gana, si tiene moto, qué compra) y ve una factura con lo que la reforma le costaría frente a hoy, según el texto aprobado en primer debate, y la compara con lo que la reforma les perdona a los más ricos, con un simulador de patrimonio y dividendos. Incluye la fuente de cada cifra, lo que se pelea en las votaciones finales y una tarjeta para compartir.">
+<meta name="description" content="Arma tu perfil y mira cuánto te costaría la reforma tributaria del Gobierno, frente a hoy, y cuánto les perdona a los más ricos. La cuenta se hace en tu celular y no se guarda nada.">
+<meta name="theme-color" content="#FBF9F4">
+<!-- Vista previa del enlace en WhatsApp y redes (vuelta 13) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://quienpaga.github.io/">
+<meta property="og:title" content="¿Quién paga? ¿Cuánto te costaría la reforma del Gobierno?">
+<meta property="og:description" content="Haz tu cuenta en un minuto y compárala con lo que la reforma les perdona a los más ricos. Todavía no es ley.">
+<meta property="og:image" content="https://quienpaga.github.io/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="¿Quién paga? Calculadora de la reforma del Gobierno: le sube a la mayoría y le perdona a una minoría.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23AC3400'/%3E%3Ctext x='32' y='46' font-family='monospace' font-weight='700' font-size='42' text-anchor='middle' fill='%23fff'%3E$%3C/text%3E%3C/svg%3E">
+<!-- Calculadora de la reforma (2026-12-08), versión 10 (14-dic): el diseño del equipo en Stitch, con el modelo de calculo.js.
+     Página estática, sin servidor: la cuenta la hace calculo.js en el navegador y nada se guarda ni se envía (sin cookies,
+     sin almacenamiento, sin pedidos a otros sitios: las letras y los íconos están en letras/). Estilo: estilo.css, que se
+     arma con Tailwind desde estilo/ (ver estilo/tailwind.config.js). Modelo y pruebas: calculo.js y prueba.js. Ficha: fuentes.md. -->
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<a class="saltar" href="#cuenta">Ir a tu cuenta</a>
+
+<div class="max-w-[1200px] mx-auto px-4 sm:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+  <!-- CABECERA -->
+  <header class="flex flex-col gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <p class="inline-flex items-center gap-2 font-headline text-title-lg text-light-on-surface">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary text-light-on-secondary font-mono text-mono-lg" aria-hidden="true">$</span>
+        <span id="nombre-corto">¿Quién paga?</span>
+      </p>
+      <span class="font-mono text-mono-sm text-light-on-surface-variant">MÍNIMO $1.750.905 · UVT $52.374</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+        <span role="status" class="inline-flex items-center gap-2 w-fit px-3.5 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm">
+          <span class="punto bg-light-primary" aria-hidden="true"></span>
+          PL 477 DE 2026 · APROBADO EN PRIMER DEBATE
+        </span>
+        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface text-balance">¿Cuánto te costaría la reforma del Gobierno?</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">Arma tu perfil en un minuto y mira cuánto te costaría frente a hoy. Después, compáralo con lo que la reforma les perdona a los más ricos. La cuenta se hace en tu celular y no se guarda nada.</p>
+        <p class="font-body text-body-md text-on-pending-container bg-pending-container border border-pending/30 rounded p-3 max-w-prose flex items-start gap-2.5"><img src="emoji/hourglass_not_done.webp" alt="" width="32" height="32" class="w-8 h-8 shrink-0" loading="lazy" decoding="async"><span><b>Todavía no es ley.</b> Se aprobó en primer debate el 4 de diciembre; faltan las votaciones finales en el Senado y la Cámara, que arrancarían el 15. Las cifras salen del texto aprobado que publicó la Cámara el 11 de diciembre.</span></p>
+      </div>
+      <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-gutter-sm">
+        <button type="button" class="boton boton-oscuro" data-abrir-tarjeta>
+          <span class="ms" data-icono="share" aria-hidden="true"></span>
+          <span>Tarjeta para compartir</span>
+        </button>
+      </div>
+    </div>
+
+    <ul class="flex flex-wrap items-center gap-gutter-sm" aria-label="Qué quiere decir cada color">
+      <li class="chip chip-cobro"><span class="punto bg-light-secondary" aria-hidden="true"></span>Lo que te cobran o dejas de recibir</li>
+      <li class="chip chip-aprobado"><span class="punto bg-approved" aria-hidden="true"></span>Aprobado en primer debate</li>
+      <li class="chip chip-pelea"><span class="punto bg-pending" aria-hidden="true"></span>Se pelea en las votaciones finales</li>
+      <li class="chip chip-ricos"><span class="punto bg-light-tertiary" aria-hidden="true"></span>Lo que les perdonan a los más ricos</li>
+    </ul>
+
+    <nav aria-label="Recorrido" class="grid grid-cols-3 gap-gutter-sm">
+      <a href="#paso-1" class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 p-2.5 sm:p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-primary text-light-on-primary font-mono text-mono-sm">1</span>
+        <span class="font-label text-label-sm sm:text-label-lg text-light-on-surface">Tu trabajo</span>
+      </a>
+      <a href="#paso-2" class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 p-2.5 sm:p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm">2</span>
+        <span class="font-label text-label-sm sm:text-label-lg text-light-on-surface">Lo que compras</span>
+      </a>
+      <a href="#ricos" class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 p-2.5 sm:p-3 rounded-md bg-light-tertiary-container border border-light-outline-variant hover:border-light-tertiary transition-colors duration-state-change">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-tertiary text-light-on-tertiary font-mono text-mono-sm">3</span>
+        <span class="font-label text-label-sm sm:text-label-lg text-light-on-tertiary-container">Tú frente a los más ricos</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- PERFIL Y FACTURA -->
+  <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <div class="lg:col-span-7 flex flex-col gap-gutter-lg perfil">
+
+      <section class="caja" aria-labelledby="t-ejemplos">
+        <h2 class="etiqueta" id="t-ejemplos">¿Sin tiempo? Mira un ejemplo:</h2>
+        <div class="ejemplos grid grid-cols-2 sm:flex sm:flex-wrap gap-2" id="ejemplos"></div>
+      </section>
+
+      <section class="caja scroll-mt-4" id="paso-1" aria-labelledby="t-trabajo">
+        <div class="flex items-center gap-3">
+          <span class="num-paso" aria-hidden="true">1</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface" id="t-trabajo">¿Cómo te ganas la plata?</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm" id="tipo" role="group" aria-labelledby="t-trabajo">
+          <button type="button" class="opcion" data-tipo="empleado" aria-pressed="true"><img src="emoji/briefcase.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Con contrato de trabajo</strong><small>Nómina, con prima</small></span></button>
+          <button type="button" class="opcion" data-tipo="independiente" aria-pressed="false"><img src="emoji/page_facing_up.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Prestación de servicios o apps</strong><small>Cuenta de cobro, Uber, DiDi, Rappi</small></span></button>
+          <button type="button" class="opcion" data-tipo="informal" aria-pressed="false"><img src="emoji/shopping_cart.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Informal o rebusque</strong><small>Sin contrato ni planilla</small></span></button>
+          <button type="button" class="opcion" data-tipo="ninguno" aria-pressed="false"><img src="emoji/graduation_cap.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Sin ingresos</strong><small>Estudio o mesada</small></span></button>
+        </div>
+
+        <div class="caja-baja">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="etiqueta" for="sueldo" id="etiqueta-sueldo">¿Cuánto ganas al mes, antes de descuentos?</label>
+            <span id="sueldo-sm" class="px-2.5 py-1 rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums oculto"></span>
+          </div>
+          <div class="campo-num"><span>$</span><input class="entrada-num" id="sueldo" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="ayuda-sueldo"><span>al mes</span></div>
+          <div class="py-1"><input class="deslizador" type="range" id="sueldo-rango" data-para="sueldo" min="0" max="15000000" step="50000" value="0" aria-label="Deslizar lo que te entra al mes"></div>
+          <div class="rapidos flex flex-wrap items-center gap-2" id="rapidos" aria-label="Cifras rápidas"></div>
+          <p class="ayuda" id="ayuda-sueldo">El salario mínimo de 2026 es $1.750.905.</p>
+        </div>
+
+        <div class="caja-baja gap-2" id="campo-apps">
+          <label class="etiqueta flex items-center gap-2" for="apps"><span class="ms text-light-primary" data-icono="delivery_dining" aria-hidden="true"></span>¿Te entra plata extra por apps?</label>
+          <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="apps" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="ayuda-apps"><span>al mes</span></div>
+          <p class="ayuda" id="ayuda-apps">Manejando o repartiendo (Uber, DiDi, Rappi), aparte del sueldo. Suma para el tope de declarar renta. Si no, déjalo en 0.</p>
+          <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="apps"></p></div></details>
+        </div>
+
+        <div class="caja-baja gap-gutter-md" id="familia">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="etiqueta block" id="etiqueta-personas">Hijos o personas a tu cargo</span>
+              <p class="ayuda">Hijos de hasta 18 años (25 si les pagas el estudio) u otras personas que dependen de ti.</p>
+            </div>
+            <div class="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-light-outline-variant rounded p-1 shrink-0" role="group" aria-labelledby="etiqueta-personas">
+              <button type="button" id="menos" aria-label="Una persona menos" class="w-10 h-10 rounded-sm bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-primary-container hover:text-light-on-primary-container">−</button>
+              <output id="personas-n" aria-live="polite" class="min-w-[2.2ch] text-center font-mono text-mono-lg tabular-nums">0</output>
+              <button type="button" id="mas" aria-label="Una persona más" class="w-10 h-10 rounded-sm bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-primary-container hover:text-light-on-primary-container">+</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1" id="campo-cuota">
+              <label class="font-label text-label-sm text-light-on-surface" for="cuota">¿Cuánto te paga la caja de compensación por cada una?</label>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="cuota" inputmode="numeric" autocomplete="off" value="73.100"><span>al mes</span></div>
+              <p class="ayuda">Colsubsidio paga $73.100 en 2026; otras cajas, entre $53.000 y $86.000.</p>
+            </div>
+            <div class="flex flex-col gap-1" id="campo-pareja">
+              <label class="font-label text-label-sm text-light-on-surface" for="pareja">¿Cuánto gana tu pareja al mes?</label>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="pareja" inputmode="numeric" autocomplete="off" placeholder="0"><span>al mes</span></div>
+              <p class="ayuda">El subsidio también mira lo que gana el hogar. Sin pareja, déjalo en 0.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="caja scroll-mt-4" id="paso-2" aria-labelledby="t-compras">
+        <div class="flex items-start gap-3">
+          <span class="num-paso" aria-hidden="true">2</span>
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface" id="t-compras">¿Qué tienes o qué compras?</h2>
+            <p class="ayuda">Toca lo que aplica: cada una trae una cifra de ejemplo que puedes cambiar.</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-md" id="compras">
+          <div class="flex flex-col gap-2">
+            <h3 class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Lo de todos los días</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 grid-flow-row-dense gap-gutter-sm">
+            <button type="button" class="cosa" data-cosa="gasolina" aria-pressed="false" aria-controls="d-gasolina"><img src="emoji/fuel_pump.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Gasolina</b><small>el IVA del galón</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-gasolina">
+              <label class="etiqueta" for="galones">¿Cuántos galones tanqueas al mes?</label>
+              <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="galones" inputmode="numeric" autocomplete="off" value="12"><span>galones al mes</span></div>
+              <input class="deslizador" type="range" id="galones-rango" data-para="galones" min="0" max="60" step="1" value="12" aria-label="Deslizar los galones al mes">
+              <p class="ayuda">Llenar una moto son unos 3 galones; un domiciliario que tanquea un galón al día gasta unos 26 al mes.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="acpm" aria-pressed="false" aria-controls="d-acpm"><img src="emoji/delivery_truck.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>ACPM (diésel)</b><small>camioneta, camión, bus o tractor</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-acpm">
+              <label class="etiqueta" for="acpm">¿Cuántos galones de ACPM tanqueas al mes?</label>
+              <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="acpm" inputmode="numeric" autocomplete="off" value="40"><span>galones al mes</span></div>
+              <input class="deslizador" type="range" id="acpm-rango" data-para="acpm" min="0" max="120" step="1" value="40" aria-label="Deslizar los galones de ACPM al mes">
+              <p class="ayuda">También sube lo que pagan buses y camiones, y eso puede llegar a pasajes y comida: esa parte no la calculamos.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="cerveza" aria-pressed="false" aria-controls="d-cerveza"><img src="emoji/beer_mug.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Cerveza</b><small>$160 más cada una</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-cerveza">
+              <div class="flex items-center gap-3"><img src="emoji/beer_mug.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="cervezas">¿Cuántas cervezas te tomas a la semana?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="cervezas" inputmode="numeric" autocomplete="off" value="6"><span>a la semana</span></div>
+              <input class="deslizador" type="range" id="cervezas-rango" data-para="cervezas" min="0" max="40" step="1" value="6" aria-label="Deslizar las cervezas a la semana">
+              <p class="ayuda">Cuenta una lata o botella de 330 ml a 4 grados.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="trago" aria-pressed="false" aria-controls="d-trago"><img src="emoji/tumbler_glass.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Trago</b><small>aguardiente, ron o vino</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-trago">
+              <div class="flex items-center gap-3"><img src="emoji/tumbler_glass.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="trago">¿Cuánto gastas al mes en trago?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="trago" inputmode="numeric" autocomplete="off" value="80.000"><span>al mes</span></div>
+              <input class="deslizador" type="range" id="trago-rango" data-para="trago" min="0" max="1000000" step="10000" value="80000" aria-label="Deslizar lo que gastas en trago al mes">
+              <p class="ayuda">El IVA pasa del 5 % al 19 %. Los artesanales y de trapiche siguen en 5 %.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="cigarrillo" aria-pressed="false" aria-controls="d-cigarrillo"><img src="emoji/cigarette.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Cigarrillo</b><small>el impuesto por cajetilla</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-cigarrillo">
+              <div class="flex items-center gap-3"><img src="emoji/cigarette.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="cajetillas">¿Cuántas cajetillas de 20 compras a la semana?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="cajetillas" inputmode="numeric" autocomplete="off" value="3"><span>a la semana</span></div>
+              <input class="deslizador" type="range" id="cajetillas-rango" data-para="cajetillas" min="0" max="14" step="1" value="3" aria-label="Deslizar las cajetillas a la semana">
+              <p class="ayuda">Si compras sueltos, 20 cigarrillos son una cajetilla.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="internet" aria-pressed="false" aria-controls="d-internet"><img src="emoji/package.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Compras por internet</b><small>Amazon, Shein, Temu</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-internet">
+              <div class="flex items-center gap-3"><img src="emoji/package.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><p class="etiqueta">Compras por internet, en envíos pequeños</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1">
+                  <label class="font-label text-label-sm text-light-on-surface" for="china">En Shein, Temu o AliExpress, ¿cuánto compras al año?</label>
+                  <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="china" inputmode="numeric" autocomplete="off" value="400.000"><span>al año</span></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label class="font-label text-label-sm text-light-on-surface" for="eeuu">¿Y en tiendas de Estados Unidos (Amazon, eBay), en envíos de hasta 200 dólares?</label>
+                  <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="eeuu" inputmode="numeric" autocomplete="off" value="300.000"><span>al año</span></div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="cosa" data-cosa="boletas" aria-pressed="false" aria-controls="d-boletas"><img src="emoji/admission_tickets.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Conciertos y partidos</b><small>boletas de más de $209.496</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-boletas">
+              <label class="etiqueta" for="boletas">¿Cuánto gastas al año en esas boletas?</label>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="boletas" inputmode="numeric" autocomplete="off" value="400.000"><span>al año</span></div>
+              <input class="deslizador" type="range" id="boletas-rango" data-para="boletas" min="0" max="2500000" step="50000" value="400000" aria-label="Deslizar lo que gastas en boletas al año">
+              <p class="ayuda">Las boletas más baratas siguen sin IVA.</p>
+            </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Compras grandes y viajes</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 grid-flow-row-dense gap-gutter-sm">
+            <button type="button" class="cosa" data-cosa="moto" aria-pressed="false" aria-controls="d-moto"><img src="emoji/motorcycle.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Moto</b><small>el SOAT</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-moto">
+              <label class="etiqueta" for="moto">¿De qué cilindraje es?</label>
+              <select id="moto" class="w-full min-h-[46px] rounded border-light-outline-variant bg-light-surface-container-low px-3 font-body text-body-md text-light-on-surface">
+                <option value="100-200">100 a 200 c.c., la más común</option>
+                <option value="menos-100">Menos de 100 c.c.</option>
+                <option value="ciclomotor">Ciclomotor</option>
+                <option value="mas-200">Más de 200 c.c.</option>
+              </select>
+            </div>
+            <button type="button" class="cosa" data-cosa="portatil" aria-pressed="false" aria-controls="d-portatil"><img src="emoji/laptop.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Portátil este año</b><small>o computador</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-portatil">
+              <label class="etiqueta" for="portatil">¿De cuánto es?</label>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="portatil" inputmode="numeric" autocomplete="off" value="2.000.000"></div>
+              <input class="deslizador" type="range" id="portatil-rango" data-para="portatil" min="500000" max="4500000" step="50000" value="2000000" aria-label="Deslizar el precio del portátil">
+              <p class="ayuda">Hoy no pagan IVA los de hasta $2.618.700.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="celular" aria-pressed="false" aria-controls="d-celular"><img src="emoji/mobile_phone.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Celular este año</b><small>o tableta</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-celular">
+              <div class="flex items-center gap-3"><img src="emoji/mobile_phone.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="celular">¿De cuánto es?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="celular" inputmode="numeric" autocomplete="off" value="900.000"></div>
+              <input class="deslizador" type="range" id="celular-rango" data-para="celular" min="300000" max="2500000" step="50000" value="900000" aria-label="Deslizar el precio del celular">
+              <p class="ayuda">Hoy no pagan IVA los de hasta $1.152.228.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="carro" aria-pressed="false" aria-controls="d-carro"><img src="emoji/automobile.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Carro nuevo</b><small>o moto de más de 200 c.c.</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-carro">
+              <div class="flex items-center gap-3"><img src="emoji/automobile.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="carro">¿De cuánto es?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="carro" inputmode="numeric" autocomplete="off" value="80.000.000"></div>
+              <input class="deslizador" type="range" id="carro-rango" data-para="carro" min="20000000" max="250000000" step="1000000" value="80000000" aria-label="Deslizar el precio del carro">
+              <p class="ayuda">Desde 2027 el impuesto al consumo pasa de 8 % a 10 %.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="airbnb" aria-pressed="false" aria-controls="d-airbnb"><img src="emoji/bed.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Airbnb y parecidos</b><small>alojamiento por apps</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-airbnb">
+              <div class="flex items-center gap-3"><img src="emoji/bed.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="airbnb">¿Cuánto gastas al año en alojamiento por apps?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="airbnb" inputmode="numeric" autocomplete="off" value="800.000"><span>al año</span></div>
+              <input class="deslizador" type="range" id="airbnb-rango" data-para="airbnb" min="0" max="6000000" step="50000" value="800000" aria-label="Deslizar lo que gastas en alojamiento al año">
+              <p class="ayuda">Desde 2027, 16 % nuevo cuando quien arrienda es una persona que no cobra IVA.</p>
+            </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Lo que baja</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 grid-flow-row-dense gap-gutter-sm">
+            <button type="button" class="cosa" data-cosa="veterinario" aria-pressed="false" aria-controls="d-veterinario"><img src="emoji/dog_face.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Veterinario</b><small>de tu perro o gato</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-veterinario">
+              <div class="flex items-center gap-3"><img src="emoji/dog_face.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="veterinario">¿Cuánto gastas al año en veterinario?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="veterinario" inputmode="numeric" autocomplete="off" value="400.000"><span>al año</span></div>
+              <input class="deslizador" type="range" id="veterinario-rango" data-para="veterinario" min="0" max="3000000" step="50000" value="400000" aria-label="Deslizar lo que gastas en veterinario al año">
+              <p class="ayuda">Consultas, urgencias, vacunas, esterilización y exámenes quedan sin IVA. El baño y la peluquería no.</p>
+            </div>
+            <button type="button" class="cosa" data-cosa="bici" aria-pressed="false" aria-controls="d-bici"><img src="emoji/bicycle.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Bici o moto eléctrica</b><small>también bici normal o patineta</small></span><span class="marca" aria-hidden="true"></span></button>
+            <div class="detalle oculto" id="d-bici">
+              <div class="flex items-center gap-3"><img src="emoji/bicycle.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async"><label class="etiqueta" for="bici">¿De cuánto es?</label></div>
+              <div class="campo-num min-h-[44px] px-3"><span>$</span><input class="entrada-num" id="bici" inputmode="numeric" autocomplete="off" value="4.000.000"></div>
+              <input class="deslizador" type="range" id="bici-rango" data-para="bici" min="500000" max="30000000" step="100000" value="4000000" aria-label="Deslizar el precio de la bici">
+              <p class="ayuda">Quedan sin IVA hasta $26,2 millones. Hoy, solo hasta $2,6 millones.</p>
+            </div>
+            </div>
+          </div>
+          <div class="caja-baja gap-3" id="no-cambia">
+            <h3 class="font-title text-title-md text-light-on-surface">Esto no cambia, o casi nada</h3>
+            <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <li class="flex items-center gap-3"><img src="emoji/television.webp" alt="" width="40" height="40" class="w-10 h-10 shrink-0" loading="lazy" decoding="async"><span class="flex flex-col"><b class="font-label text-label-lg text-light-on-surface">Netflix y Spotify</b><small class="ayuda">ya pagan IVA desde 2018</small></span></li>
+              <li class="flex items-center gap-3"><img src="emoji/cup_with_straw.webp" alt="" width="40" height="40" class="w-10 h-10 shrink-0" loading="lazy" decoding="async"><span class="flex flex-col"><b class="font-label text-label-lg text-light-on-surface">Gaseosas</b><small class="ayuda">unos $3 o $4 más por cada 100 ml</small></span></li>
+              <li class="flex items-center gap-3"><img src="emoji/slot_machine.webp" alt="" width="40" height="40" class="w-10 h-10 shrink-0" loading="lazy" decoding="async"><span class="flex flex-col"><b class="font-label text-label-lg text-light-on-surface">Apuestas en línea</b><small class="ayuda">el IVA lo paga la casa, sobre lo que gana</small></span></li>
+            </ul>
+            <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="no_cambia"></p></div></details>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="lg:col-span-5 lado-cuenta" aria-labelledby="t-cuenta">
+      <section id="cuenta" class="flex flex-col gap-gutter-md scroll-mt-4">
+        <h2 id="t-cuenta" class="sr-only">Tu cuenta con la reforma</h2>
+        <noscript><p class="caja">Esta calculadora necesita JavaScript para hacer la cuenta en tu celular.</p></noscript>
+        <div id="ejemplo-aviso" class="oculto" role="status"></div>
+        <div id="titular-cuenta" class="caja" aria-live="polite"></div>
+        <section class="ticket bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden" aria-labelledby="t-factura">
+          <div class="px-gutter-md py-3 bg-light-surface-container-low border-b border-light-outline-variant flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="t-factura" class="font-title text-title-md text-light-on-surface">Factura de la reforma</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">FRENTE A HOY</span>
+            </div>
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-body-md text-light-on-surface-variant"><span id="factura-para">Lo que cambia para ti</span><span class="chip chip-aprobado px-2 py-0.5">Texto aprobado en primer debate (11-dic)</span></p>
+          </div>
+          <ul id="renglones"></ul>
+          <div id="totales"></div>
+        </section>
+        <!-- Compartir (vuelta 13): justo debajo del total, para que corra de voz a voz -->
+        <section class="compartir-caja" id="compartir-caja" aria-labelledby="t-pasala">
+          <div class="flex items-start gap-3">
+            <img src="emoji/mobile_phone.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" decoding="async">
+            <div class="flex flex-col gap-1">
+              <h3 id="t-pasala" class="font-title text-title-lg text-light-on-surface">Pásala: que tus amigos hagan su cuenta</h3>
+              <p class="ayuda">Todavía no es ley. Entre más gente sepa cuánto le cuesta, más presión hay en las votaciones finales.</p>
+            </div>
+          </div>
+          <button type="button" class="boton boton-compartir w-full" id="tarjeta-btn" data-compartir-mio><span class="ms" data-icono="share" aria-hidden="true"></span><span id="tarjeta-btn-txt">Compartir lo que me cobra</span></button>
+          <div class="grid grid-cols-2 gap-2">
+            <a class="boton boton-verde" id="whatsapp" href="https://wa.me/?text=" target="_blank" rel="noopener noreferrer" aria-label="Mandar por WhatsApp">WhatsApp</a>
+            <button type="button" class="boton boton-borde" data-copiar-enlace="#mensaje-compartir"><span class="ms" data-icono="link" aria-hidden="true"></span>Copiar enlace</button>
+          </div>
+          <p class="enlace-pagina" id="enlace-pagina">quienpaga.github.io</p>
+          <p class="font-label text-label-lg text-approved text-center" id="mensaje-compartir" aria-live="polite"></p>
+        </section>
+        <div id="declarar"></div>
+        <div id="nota-iva"></div>
+        <div id="nota-promesa"></div>
+        <a href="#pasos-banda" class="boton boton-borde w-full oculto" id="pasos-ir"><span class="ms" data-icono="expand_more" aria-hidden="true"></span>Explícamelo en 4 pasos</a>
+      </section>
+    </aside>
+  </main>
+
+  <!-- LOS 4 PASOS -->
+  <section class="caja pasos-banda scroll-mt-4 oculto" id="pasos-banda" aria-labelledby="t-pasos">
+    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div class="flex flex-col gap-1">
+        <h2 id="t-pasos" class="font-headline text-headline-md text-light-on-surface">Tu cuenta, explicada en 4 pasos</h2>
+        <p class="ayuda" id="pasos-sub">De lo que te cuesta a lo que se puede hacer. Si cambias tus datos, los pasos cambian.</p>
+      </div>
+      <div class="flex items-center gap-2 lg:hidden" id="pasos-puntos"></div>
+    </div>
+    <ol class="pasos-lista" id="pasos"></ol>
+  </section>
+
+  <!-- OTROS PAÍSES -->
+  <section class="caja otros-paises" aria-labelledby="t-otros">
+    <div class="flex items-start gap-3">
+      <img src="emoji/balance_scale.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async">
+      <h2 id="t-otros" class="font-headline text-headline-md text-light-on-surface text-balance">En Colombia las personas pagan poca renta: de cada $100 que se recaudan, $7,50 salen de ahí. En la OCDE, $24</h2>
+    </div>
+    <p class="ayuda">Comparamos con América Latina y con países de la OCDE de economía parecida (México, Chile, Costa Rica, Turquía), no con Europa. Es cuánto pesa la renta de las personas en todo lo que recauda cada país, en 2024.</p>
+    <ol class="flex flex-col gap-2.5" id="otros-barras" aria-label="De cada 100 pesos recaudados, cuántos salen de la renta de las personas, por país"></ol>
+    <div class="overflow-x-auto max-w-2xl"><table class="tabla-paises" id="otros-resumen"></table></div>
+    <p class="font-body text-body-md text-light-on-surface"><b>Lo que pesa en Colombia son las empresas y el IVA.</b> La renta de las empresas pone $27 de cada $100, más del doble que en la OCDE. El IVA pone $28, casi lo mismo que en el resto de América Latina.</p>
+    <p class="font-body text-body-md text-light-on-surface"><b>¿Y la reforma?</b> Cobra más renta a las personas desde más abajo (baja el tope para declarar) y a los sueldos altos. Pero a los más ricos les perdona el impuesto al patrimonio y les baja a la mitad la tarifa más alta de los dividendos, de 20&nbsp;% a 10&nbsp;%.</p>
+    <p class="ayuda"><b class="text-light-on-surface">El impuesto a las grandes fortunas.</b> En América Latina lo cobran Argentina y Uruguay; en la OCDE, Noruega, España y Suiza. Con la reforma, Colombia deja de cobrarlo desde 2027.</p>
+    <div class="flex flex-wrap gap-2"><span class="chip chip-dato">OCDE y CEPAL, datos de 2024</span><span class="chip chip-aprobado">Lo de la reforma: aprobado en primer debate</span></div>
+    <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="otros_paises"></p></div></details>
+  </section>
+
+  <!-- LOS MÁS RICOS -->
+  <section class="bg-light-tertiary-container border border-light-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg scroll-mt-4 ricos" id="ricos" aria-labelledby="t-ricos">
+    <header class="flex flex-col gap-2">
+      <span class="inline-flex items-center gap-1.5 w-fit px-3 py-1 rounded-full bg-light-surface-container-lowest text-light-tertiary font-mono text-mono-sm">PASO 3 · TÚ FRENTE A LOS MÁS RICOS</span>
+      <div class="flex items-center gap-3"><img src="emoji/gem_stone.webp" alt="" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" loading="lazy" decoding="async"><h2 id="t-ricos" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-tertiary-container">Le sube a la mayoría y le perdona a una minoría</h2></div>
+      <p id="frase-ricos" class="font-body text-body-lg text-light-on-surface max-w-prose">Pon tus datos para compararlo con lo tuyo.</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div class="caja lienzo" aria-labelledby="t-escala">
+          <h3 id="t-escala" class="font-title text-title-lg text-light-on-surface">Uno de ellos frente a personas como tú</h3>
+          <div id="cuadros" class="flex flex-col gap-gutter-md"></div>
+        </div>
+        <div class="caja gap-3 grupo-rico dejan">
+          <h3 class="etiq-grupo font-mono text-mono-sm text-light-tertiary">LO QUE DEJAN DE PAGAR</h3>
+          <ul class="lista-ricos flex flex-col">
+            <li class="renglon-rico"><img src="emoji/gem_stone.webp" alt="" width="40" height="40" decoding="async"><span><b>Se acaba el impuesto a las grandes fortunas</b><small>Desde 2027. Lo pagan 34.229 personas: cerca de $1 billón al año.</small></span></li>
+            <li class="renglon-rico"><img src="emoji/money_bag.webp" alt="" width="40" height="40" decoding="async"><span><b>El de los dividendos baja a la mitad</b><small>De hasta 20&nbsp;% a 10&nbsp;%, para los que más reciben.</small></span></li>
+            <li class="renglon-rico"><img src="emoji/office_building.webp" alt="" width="40" height="40" decoding="async"><span><b>Las empresas descuentan de su impuesto la mitad del ICA y del 4 por mil</b><small>Gana más la que más vende; los bancos quedan por fuera. Unos $5 billones al año, según Banco de Bogotá.</small></span></li>
+          </ul>
+          <span class="chip chip-aprobado w-fit">Aprobado en primer debate</span>
+          <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="patrimonio"></p><p data-fuente="dividendos"></p><p data-fuente="ica"></p></div></details>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 caja simulador" aria-labelledby="t-simulador">
+        <div class="flex flex-col gap-1">
+          <h3 id="t-simulador" class="font-title text-title-lg text-light-on-surface">Simula a una gran fortuna</h3>
+          <p class="ayuda">Mueve el patrimonio y los dividendos y mira cuánto le perdona la reforma cada año.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="presets" role="group" aria-label="Perfiles listos">
+          <button type="button" data-pat="5000" data-div="0" aria-pressed="false">$5.000 millones</button>
+          <button type="button" data-pat="20000" data-div="2000" aria-pressed="false">$20.000 millones y dividendos</button>
+          <button type="button" data-pat="100000" data-div="10000" aria-pressed="false">$100.000 millones y dividendos</button>
+        </div>
+        <div class="caja-baja">
+          <div class="flex justify-between items-baseline gap-2">
+            <label class="etiqueta" for="pat-rango">Patrimonio</label>
+            <span id="pat-valor" class="font-mono text-mono-sm text-light-tertiary tabular-nums"></span>
+          </div>
+          <input id="pat-rango" class="deslizador morado" type="range" min="0" max="1000" step="1" value="500" aria-describedby="pat-ayuda">
+          <p class="ayuda" id="pat-ayuda">Lo que tiene, menos las deudas. Hoy paga impuesto quien pasa de $3.771 millones; la reforma lo quita desde 2027.</p>
+        </div>
+        <div class="caja-baja">
+          <div class="flex justify-between items-baseline gap-2">
+            <label class="etiqueta" for="div-rango">Dividendos que recibe al año</label>
+            <span id="div-valor" class="font-mono text-mono-sm text-light-tertiary tabular-nums"></span>
+          </div>
+          <input id="div-rango" class="deslizador morado" type="range" min="0" max="1000" step="1" value="500" aria-describedby="div-ayuda">
+          <p class="ayuda" id="div-ayuda">Las ganancias que las empresas les reparten a sus dueños. La reforma les cobra 10 % sobre lo que pase de $15,7 millones, en vez de hasta 20 %.</p>
+        </div>
+        <div class="bg-light-tertiary-container rounded-md p-gutter-md flex flex-col gap-2" aria-live="polite">
+          <span class="font-label text-label-sm text-light-on-tertiary-container" id="sim-que">Lo que la reforma le perdona al año</span>
+          <strong id="sim-total" class="font-display text-headline-lg-mobile sm:text-headline-lg text-light-tertiary tabular-nums"></strong>
+          <div id="sim-desglose" class="flex flex-wrap gap-2"></div>
+          <p id="sim-veces" class="font-body text-body-md text-light-on-surface"></p>
+        </div>
+        <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="simulador"></p></div></details>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-start listas">
+      <div class="caja gap-3 grupo-rico">
+        <h3 class="etiq-grupo font-mono text-mono-sm text-light-on-surface">LO QUE PAGAN DE VERDAD HOY</h3>
+        <ul class="lista-ricos flex flex-col" id="lo-que-pagan">
+          <li class="renglon-rico"><img src="emoji/bank.webp" alt="" width="40" height="40" decoding="async"><span><b>Bancos y financieras: 18&nbsp;% de renta en 2024</b><small>La ley les pone 40&nbsp;%. La industria pagó 26&nbsp;% y la minería 29&nbsp;%: es el tercer sector que menos paga, de doce.</small></span></li>
+          <li class="renglon-rico"><img src="emoji/chart_decreasing.webp" alt="" width="40" height="40" decoding="async"><span><b>Las empresas con más patrimonio: 21&nbsp;%</b><small>El promedio de las empresas paga 28&nbsp;%. Es el 1&nbsp;% más rico, en 2024; el 0,2&nbsp;% tiene más de la mitad del patrimonio de todas.</small></span></li>
+        </ul>
+        <span class="chip chip-dato w-fit">Dato oficial de 2024 (Hacienda, con datos de la DIAN)</span>
+        <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="bancos_efectiva"></p><p data-fuente="tet_empresas"></p></div></details>
+      </div>
+      <div class="caja gap-3 grupo-rico">
+        <h3 class="etiq-grupo font-mono text-mono-sm text-approved">LO QUE SÍ LES SUBE</h3>
+        <ul class="lista-ricos flex flex-col">
+          <li class="renglon-rico"><img src="emoji/chart_increasing.webp" alt="" width="40" height="40" decoding="async"><span><b>Grandes empresas: 5 puntos más de renta</b><small>Solo de 2027 a 2030, a las que ganan más de $1.990 millones al año.</small></span></li>
+          <li class="renglon-rico"><img src="emoji/bank.webp" alt="" width="40" height="40" decoding="async"><span><b>Bancos: siguen en 40&nbsp;% hasta 2030</b><small>Con la ley de hoy bajarían a 35&nbsp;% desde 2028.</small></span></li>
+          <li class="renglon-rico"><img src="emoji/bust_in_silhouette.webp" alt="" width="40" height="40" decoding="async"><span><b>Sueldos desde $454 millones al año: 39&nbsp;%</b><small>Después de descuentos. Hoy el 39&nbsp;% empieza en $1.624 millones.</small></span></li>
+        </ul>
+        <span class="chip chip-aprobado w-fit">Aprobado en primer debate</span>
+        <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="empresas"></p><p data-fuente="bancos"></p><p data-fuente="sueldos_altos"></p></div></details>
+      </div>
+    </div>
+    <p class="font-body text-body-lg text-light-on-tertiary-container max-w-prose">Lo que les perdona no tiene fecha de fin. Lo que les sube a las grandes empresas se acaba en 2030.</p>
+  </section>
+
+  <!-- VERDADERO O FALSO -->
+  <section class="caja preguntas" aria-labelledby="t-preguntas">
+    <h2 id="t-preguntas" class="font-headline text-headline-md text-light-on-surface">¿Verdadero o falso?</h2>
+    <p class="ayuda">Cinco frases que se oyen sobre la reforma. Elige y mira la respuesta, con su fuente.</p>
+    <ol class="flex flex-col gap-gutter-sm" id="preguntas-lista"></ol>
+    <p class="font-label text-label-lg text-light-primary" id="preguntas-total" aria-live="polite"></p>
+  </section>
+
+  <!-- TODAVÍA NO ES LEY -->
+  <section class="bg-pending-container border border-pending/30 rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md accion" aria-labelledby="t-accion">
+    <div class="flex items-center gap-3"><img src="emoji/classical_building.webp" alt="" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" loading="lazy" decoding="async"><h2 id="t-accion" class="font-headline text-headline-md text-on-pending-container">Todavía no es ley</h2></div>
+    <p class="font-body text-body-lg text-light-on-surface max-w-prose">Faltan las votaciones finales en el Senado y la Cámara (las plenarias), desde el martes 15 de diciembre. Las sesiones normales terminan el 16 y, según congresistas, habrá sesiones extra. Ahí todavía se puede cambiar.</p>
+    <div class="semaforo grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-approved" aria-hidden="true"></span>Ya se cayó en el primer debate</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El 3&nbsp;% a cada giro de remesas.</li><li>El artículo que cobraba renta a la parte de los intereses del CDT que solo cubre la inflación (pero otro artículo, que sigue en el texto aprobado, quita la regla que hoy la deja sin renta).</li><li>El impuesto a las pensiones de más de $15 millones.</li><li>El alza del impuesto al consumo de licores (el IVA del trago sí sigue).</li><li>Subir del 20 al 30&nbsp;% lo que se paga por los premios de loterías y apuestas.</li></ul></div>
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-pending" aria-hidden="true"></span>Se pelea en las votaciones finales</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>Subir la salud de los trabajadores y bajar el tope para declarar.</li><li>El IVA de las boletas.</li><li>Los 5 puntos más de renta a las grandes empresas: varios partidos piden bajarlos.</li></ul></div>
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-light-primary" aria-hidden="true"></span>El presidente prometió quitarlo</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El fin de la rebaja del SOAT de las motos.</li><li>El ACPM al precio internacional.</li></ul><p class="ayuda">Lo prometió el 9-dic, pero sigue en el texto aprobado (artículos 20 y 22) y, según la prensa, también en la ponencia que se vota en las plenarias: el Congreso decide si lo saca. Por eso la calculadora lo cuenta (La FM, 14-dic; La República, 15-dic).</p></div>
+      <div class="caja gap-2 p-gutter-md"><b class="inline-flex items-center gap-2 font-title text-title-md"><span class="punto bg-light-secondary" aria-hidden="true"></span>Nadie lo está peleando</b><ul class="ayuda list-disc pl-5 flex flex-col gap-1"><li>El IVA de los celulares y computadores baratos: el senador Ariel Ávila propuso quitarlo y no se recogió.</li></ul></div>
+    </div>
+    <p class="ayuda">Según el texto aprobado y lo que contó la prensa hasta el 15 de diciembre. Lo que se cayó, se cayó con votos: la presión cuenta.</p>
+    <p class="font-body text-body-lg text-light-on-surface"><b>Haz la cuenta con alguien</b> con quien trabajas, estudias o vives, y pregunten cómo van a votar los congresistas de su departamento.</p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" class="boton boton-azul" id="compartir"><span class="ms" data-icono="share" aria-hidden="true"></span>Pásale la calculadora a alguien</button>
+      <button type="button" class="boton boton-borde" data-copiar-enlace="#mensaje"><span class="ms" data-icono="link" aria-hidden="true"></span>Copiar el enlace</button>
+      <button type="button" class="boton boton-oscuro" data-abrir-tarjeta><span class="ms" data-icono="image" aria-hidden="true"></span>Hacer mi tarjeta</button>
+    </div>
+    <p class="font-label text-label-lg text-approved" id="mensaje" aria-live="polite"></p>
+  </section>
+
+  <!-- CÓMO HICIMOS LA CUENTA -->
+  <section class="caja como" aria-labelledby="t-como">
+    <h2 id="t-como" class="font-headline text-headline-md text-light-on-surface">Cómo hicimos la cuenta</h2>
+    <details class="caja-baja">
+      <summary class="etiqueta">Los supuestos</summary>
+      <ul class="ayuda list-disc pl-5 flex flex-col gap-1.5 pt-2">
+        <li>Cifras de 2026: salario mínimo de $1.750.905 y UVT de $52.374 (la unidad con la que la ley fija los topes). En 2027 se ajustan.</li>
+        <li>Con contrato de trabajo: 12 sueldos y la prima. La prima no paga salud ni pensión, pero cuenta para la renta. Pensión, 4&nbsp;%, y desde 4 salarios mínimos, 1&nbsp;% más para el fondo de solidaridad.</li>
+        <li>Por prestación de servicios: 12 pagos al año, sin prima. Se cotiza sobre el 40&nbsp;% de lo que te pagan (nunca menos de un salario mínimo); pensión, 16&nbsp;%. Tomas la parte del 25&nbsp;% que no paga renta y no restas costos.</li>
+        <li>Informal o sin ingresos: no cotizas a salud ni declaras renta en esta cuenta. Lo que ganas solo sirve para compararlo con lo que te costaría la reforma.</li>
+        <li>Renta: quien declara paga el impuesto del año; quien no declara paga lo que le retienen de los 12 sueldos. La renta de 2027 se declara en 2028. Para saber si declaras cuentan el sueldo, la prima y las cesantías.</li>
+        <li>Salud: el porcentaje se cobra sobre todo el sueldo, como dice el artículo 31. Si fuera solo sobre la parte de cada tramo, el aumento sería menor (el "¿De dónde sale?" de la salud dice cuánto).</li>
+        <li>Hijos o personas a cargo: el descuento del 10&nbsp;% del sueldo se resta hoy y con la reforma. Las 72&nbsp;UVT por persona que hoy se restan al declarar, la reforma las quita (artículo 161).</li>
+        <li>IVA: el IVA nuevo pasa completo al precio.</li>
+        <li>Sin otros ingresos (arriendos, dividendos, pensión) ni otros descuentos (intereses de vivienda, medicina prepagada, aportes voluntarios).</li>
+        <li>El total suma todo lo que está en el texto aprobado en primer debate, también el SOAT de la moto y el ACPM, que el presidente prometió quitar pero siguen en el texto que se va a votar. "Lo que te entra en el año" es 13 sueldos con contrato y 12 pagos en los demás casos. Los días de trabajo: un día es el sueldo del mes dividido entre 30 (sin sueldo, el salario mínimo).</li>
+        <li>Simulador de los más ricos: una persona que vive en Colombia, sin otros ingresos, con dividendos de utilidades que ya pagaron renta en la empresa. El "¿De dónde sale?" del simulador trae la cuenta.</li>
+      </ul>
+    </details>
+    <details class="caja-baja">
+      <summary class="etiqueta">Lo que esta cuenta no incluye</summary>
+      <ul class="ayuda list-disc pl-5 flex flex-col gap-1.5 pt-2">
+        <li>El precio de la gasolina corriente, que la reforma también lleva al precio internacional (artículo 22): la prensa no dice cuánto subiría.</li>
+        <li>Lo que paga tu empresa por tu nómina, y los cambios a la cerveza, los vapeadores, los carros, las bebidas azucaradas y el alojamiento por plataformas.</li>
+        <li>Los negocios que pagan por el régimen simple (las tarifas aprobadas no se conocen), docentes oficiales, Fuerzas Militares y Policía (tienen otras tarifas de salud) y pensionados.</li>
+        <li>Los otros topes para declarar: lo que tienes, lo que pagas con tarjeta, lo que compras y lo que consignas.</li>
+        <li>Para sueldos de más de 16 salarios mínimos (unos $28 millones), la cuenta es aproximada.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-sm text-light-on-surface-variant font-body text-body-md">
+    <p><b class="text-light-on-surface">Fuentes:</b> Proyecto de Ley de Rescate Económico (PL 477 de 2026 Cámara, 328 de 2026 Senado), texto aprobado en primer debate por las comisiones económicas conjuntas el 3 y el 4-dic-2026, publicado por la Cámara el 11-dic-2026 (es un escaneo: lo leímos con reconocimiento de texto y revisamos cada cifra en su página). Arts. 20 (SOAT), 22 (ACPM), 31 (salud), 37 (subsidio de la caja), 48 (IVA Cero), 53 y 59 (gasolina), 56 (boletas), 60, 61, 64, 65 y 66 (renta y quién declara), 62 (dividendos), 77 (ICA y 4 por mil), 78 (empresas y bancos), 130 y 132 (compras por plataformas) y 161 (portátil, celular, compras a Estados Unidos, personas a cargo y patrimonio). Ponencia alternativa de primer debate, p. 35. Ponencia negativa para segundo debate de Jorge Hernán Bastidas (14-dic-2026), sección 2.6, con la estimación de Banco de Bogotá (4-dic-2026).</p>
+    <p>Estatuto Tributario vigente, arts. 27, 206, 240, 241, 242, 254-1, 294-3, 296-3, 336, 383, 387, 424, 428 y 592. Ley 100 de 1993, art. 204. Ley 789 de 2002, art. 3. Ley 2277 de 2022, art. 73. Decreto 2497 de 2022. Fasecolda, tarifas del SOAT de 2026. CREG, Circular 339 de 2026. DIAN, vía La República (18-ago-2026). El Universal (16-feb-2026), cuota de las cajas. El Espectador (26-nov-2025). RCN y Valora Analitik (18-nov-2026). Prensa del 4-dic-2026 sobre el primer debate: El Heraldo, El Tiempo, El Colombiano, La República, El País, Actualícese y Blu Radio. Cálculos propios.</p>
+    <p>La cuenta se hace en tu celular: sin cookies, sin guardar nada y sin pedirle nada a otros sitios. Sin firma: cópiala y compártela. Versión del 15 de diciembre de 2026.</p>
+  </footer>
+</div>
+
+<!-- Barra del celular: el total siempre a mano -->
+<div class="barra oculto fixed left-3 right-3 bottom-3 z-40 lg:hidden flex items-center justify-between gap-2 pl-4 pr-2 py-2 rounded-lg bg-light-inverse-surface text-light-inverse-on-surface shadow-xl" id="barra">
+  <a href="#cuenta" class="flex flex-col min-w-0 py-1" aria-label="Ver tu factura"><small id="barra-que" class="font-label text-label-sm opacity-80">La reforma te costaría al año</small><b id="barra-total" class="font-display text-title-lg tabular-nums">$0</b></a>
+  <button type="button" class="inline-flex items-center gap-1.5 shrink-0 min-h-11 px-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg" data-compartir-mio><span class="ms" data-icono="share" aria-hidden="true"></span>Compartir</button>
+</div>
+
+<!-- La tarjeta para compartir -->
+<dialog class="ventana" id="ventana-tarjeta" aria-labelledby="t-tarjeta">
+  <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <h2 id="t-tarjeta" class="font-headline text-headline-md">Tu tarjeta para historias y estados</h2>
+      <button type="button" id="cerrar-tarjeta" aria-label="Cerrar" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-surface-container-low border border-light-outline-variant hover:bg-light-surface-container"><span class="ms" data-icono="close" aria-hidden="true"></span></button>
+    </div>
+    <p class="ayuda">Tiene el tamaño de las historias de Instagram y los estados de WhatsApp. Se hace en tu celular y dice lo que te costaría y de qué caso es. Tú decides si la compartes.</p>
+    <label class="flex items-start gap-2 font-body text-body-md"><input type="checkbox" id="tarjeta-sueldo" class="mt-1 rounded border-light-outline text-light-primary focus:ring-light-primary"> Poner también cuánto gano, redondeado (por ejemplo, "entre $2 y $3 millones al mes")</label>
+    <div class="flex flex-col items-center gap-gutter-sm" id="vista-previa"></div>
+    <p class="font-label text-label-sm text-approved text-center" id="mensaje-tarjeta" role="status"></p>
+  </div>
+</dialog>
+
+<canvas id="lienzo-tarjeta" width="1080" height="1920" class="oculto" aria-hidden="true"></canvas>
+<script src="calculo.js"></script>
+<script src="casos.js"></script>
+<script src="relato.js"></script>
+<script src="interfaz.js"></script>
+</body>
+</html>
