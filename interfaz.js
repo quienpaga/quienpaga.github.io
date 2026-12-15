@@ -663,6 +663,11 @@
   // Emojis de "lo que más me sube" (vuelta 13). Solo si la página se abre desde internet: abierta como archivo, el navegador
   // no deja guardar un lienzo con imágenes, y ahí va un círculo de color.
   const imgEmoji = {};
+  let logoTarjeta = null;
+  function cargarLogo() {
+    if (!location.protocol.startsWith("http")) return Promise.resolve(null);
+    return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "logo-pestana.svg"; });
+  }
   function cargarEmoji(nombre) {
     if (!location.protocol.startsWith("http")) return Promise.resolve(null);
     return imgEmoji[nombre] || (imgEmoji[nombre] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `emoji/${nombre}.webp`; }));
@@ -682,6 +687,7 @@
     const { r } = ultima;
     const sube = r.lineas.filter(l => l.anualAprobado > 0.5).sort((x, z) => z.anualAprobado - x.anualAprobado).slice(0, 3);
     const imgs = await Promise.all(sube.map(l => cargarEmoji(EMOJI[l.id] || "receipt")));
+    if (!logoTarjeta) logoTarjeta = await cargarLogo();
     let holgura = -1;
     for (const aj of AJUSTES) { holgura = dibujarCon(aj, sube, imgs); if (holgura >= 0) break; }
     $("#lienzo-tarjeta").dataset.holgura = Math.round(holgura);   // para las pruebas: si es negativa, el pie entra en la franja de abajo
@@ -700,10 +706,13 @@
     ctx.fillStyle = COL.fondo; ctx.fillRect(0, 0, W, H);
     const ej = ejemplo !== null;
 
-    // 1. Cabeza: el cuadro con el signo de pesos y el nombre.
+    // 1. Cabeza: el logo (subibaja con personas y diamante; abierta como archivo, el cuadro con el signo de pesos) y el nombre.
     let y = ARRIBA;
-    ctx.fillStyle = COL.terracota; ctx.beginPath(); ctx.roundRect(M, y, 58, 58, 15); ctx.fill();
-    ctx.fillStyle = COL.blanco; ctx.font = `700 35px ${TIT}`; ctx.textAlign = "center"; ctx.fillText("$", M + 29, y + 41); ctx.textAlign = "left";
+    if (logoTarjeta) ctx.drawImage(logoTarjeta, M, y, 58, 58);
+    else {
+      ctx.fillStyle = COL.terracota; ctx.beginPath(); ctx.roundRect(M, y, 58, 58, 15); ctx.fill();
+      ctx.fillStyle = COL.blanco; ctx.font = `700 35px ${TIT}`; ctx.textAlign = "center"; ctx.fillText("$", M + 29, y + 41); ctx.textAlign = "left";
+    }
     ctx.fillStyle = COL.oscuro; ctx.font = `700 40px ${TIT}`; ctx.fillText(NOMBRE, M + 74, y + 43);
     // 2. De qué caso es: el ejemplo, o "mi perfil" sin el sueldo salvo que la persona lo marque (y entonces redondeado).
     ctx.fillStyle = GRIS; ctx.font = `600 27px ${TXT}`;
@@ -924,6 +933,15 @@
   $("#cerrar-tarjeta").addEventListener("click", () => { const v = $("#ventana-tarjeta"); if (typeof v.close === "function") v.close(); else v.removeAttribute("open"); });
   $("#ventana-tarjeta").addEventListener("click", ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });   // tocar afuera cierra
   $("#tarjeta-sueldo").addEventListener("change", hacerTarjeta);
+  // Aviso de privacidad (vuelta 15): sale al entrar, cada vez, porque la página no guarda nada. En las pruebas automáticas
+  // (navigator.webdriver) no se abre solo, para no tapar la página; se abre con el botón de arriba.
+  const privacidad = $("#ventana-privacidad");
+  const abrirPrivacidad = () => { if (typeof privacidad.showModal === "function") { if (!privacidad.open) privacidad.showModal(); } else privacidad.setAttribute("open", ""); };
+  const cerrarPrivacidad = () => { if (typeof privacidad.close === "function") privacidad.close(); else privacidad.removeAttribute("open"); };
+  $("#cerrar-privacidad").addEventListener("click", cerrarPrivacidad);
+  privacidad.addEventListener("click", ev => { if (ev.target === ev.currentTarget) cerrarPrivacidad(); });
+  document.addEventListener("click", ev => { if (ev.target.closest("[data-abrir-privacidad]")) abrirPrivacidad(); });
+  if (!navigator.webdriver) abrirPrivacidad();
   $$("[data-fuente]").forEach(p => { p.textContent = nb(F[p.dataset.fuente].texto); });
   async function compartirEnlace(donde) {
     if (navigator.share) { try { await navigator.share({ title: document.title, text: TEXTO, url: enlace() }); return; } catch (err) { if (err.name === "AbortError") return; } }

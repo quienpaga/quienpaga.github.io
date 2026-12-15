@@ -22,7 +22,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="¿Quién paga? Calculadora de la reforma del Gobierno: le sube a la mayoría y le perdona a una minoría.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23AC3400'/%3E%3Ctext x='32' y='46' font-family='monospace' font-weight='700' font-size='42' text-anchor='middle' fill='%23fff'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="logo-pestana.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo-180.png">
 <!-- Calculadora de la reforma (2026-12-08), versión 10 (14-dic): el diseño del equipo en Stitch, con el modelo de calculo.js.
      Página estática, sin servidor: la cuenta la hace calculo.js en el navegador y nada se guarda ni se envía (sin cookies,
      sin almacenamiento, sin pedidos a otros sitios: las letras y los íconos están en letras/). Estilo: estilo.css, que se
@@ -38,7 +39,7 @@
   <header class="flex flex-col gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
     <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <p class="inline-flex items-center gap-2 font-headline text-title-lg text-light-on-surface">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary text-light-on-secondary font-mono text-mono-lg" aria-hidden="true">$</span>
+        <img src="logo-pestana.svg" alt="" width="36" height="36" class="w-9 h-9">
         <span id="nombre-corto">¿Quién paga?</span>
       </p>
       <span class="font-mono text-mono-sm text-light-on-surface-variant">MÍNIMO $1.750.905 · UVT $52.374</span>
@@ -52,7 +53,7 @@
         </span>
         <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface text-balance">¿Cuánto te costaría la reforma del Gobierno?</h1>
         <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">Arma tu perfil en un minuto y mira cuánto te costaría frente a hoy. Después, compáralo con lo que la reforma les perdona a los más ricos.</p>
-        <div id="aviso-datos" class="font-body text-body-md text-on-approved-container bg-approved-container border border-approved/30 rounded p-3 max-w-prose flex items-start gap-2.5"><img src="emoji/mobile_phone.webp" alt="" width="32" height="32" class="w-8 h-8 shrink-0" decoding="async"><div class="flex flex-col gap-1.5"><p><b>Tus datos no salen de tu celular o computador.</b> La cuenta se hace en tu navegador: lo que escribes no se envía a ningún servidor ni se guarda, y no hay cookies ni rastreadores.</p><details class="fuente"><summary>¿Cómo lo sé?</summary><div><p>La página son archivos fijos guardados en GitHub, sin base de datos ni formularios. Al abrirla, GitHub sabe que alguien la visitó, como pasa con cualquier sitio web, pero no ve lo que escribes: la cuenta corre en tu navegador y se borra al cerrar la página. La tarjeta para compartir también se arma en tu equipo y solo sale si tú la mandas. Además, la página tiene prohibido cargar cosas de otros sitios. El código está abierto: github.com/quienpaga/quienpaga.github.io.</p></div></details></div></div>
+        <button type="button" data-abrir-privacidad class="w-fit text-left inline-flex items-center gap-2 px-3 py-2 rounded-full bg-approved-container text-on-approved-container border border-approved/30 font-label text-label-lg hover:border-approved transition-colors duration-state-change"><img src="emoji/mobile_phone.webp" alt="" width="24" height="24" class="w-6 h-6 shrink-0" decoding="async"><span>Tus datos no salen de tu celular. <u>¿Cómo así?</u></span></button>
         <p class="font-body text-body-md text-on-pending-container bg-pending-container border border-pending/30 rounded p-3 max-w-prose flex items-start gap-2.5"><img src="emoji/hourglass_not_done.webp" alt="" width="32" height="32" class="w-8 h-8 shrink-0" loading="lazy" decoding="async"><span><b>Todavía no es ley.</b> Se aprobó en primer debate el 4 de diciembre; faltan las votaciones finales en el Senado y la Cámara, que arrancarían el 15. Las cifras salen del texto aprobado que publicó la Cámara el 11 de diciembre.</span></p>
       </div>
       <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-gutter-sm">
@@ -524,6 +525,23 @@
 </div>
 
 <!-- La tarjeta para compartir -->
+<dialog class="ventana" id="ventana-privacidad" aria-labelledby="t-privacidad">
+  <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex items-start gap-3">
+      <img src="emoji/mobile_phone.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" decoding="async">
+      <h2 id="t-privacidad" class="font-headline text-headline-md text-balance">Tus datos no salen de tu celular o computador</h2>
+    </div>
+    <ul class="flex flex-col gap-2.5 font-body text-body-md text-light-on-surface-variant list-disc pl-5">
+      <li><b class="text-light-on-surface">La cuenta se hace aquí, en tu navegador.</b> Lo que escribes (tu sueldo, lo que compras) no se envía a ningún servidor.</li>
+      <li><b class="text-light-on-surface">No se guarda nada.</b> No hay cookies, ni rastreadores, ni registro de visitas propio. Al cerrar la página, se borra.</li>
+      <li><b class="text-light-on-surface">No te pide nombre, correo ni cédula.</b> La tarjeta para compartir se arma en tu equipo y solo sale si tú la mandas.</li>
+      <li>GitHub, donde está guardada la página, sabe que alguien la abrió, como pasa con cualquier sitio web. No ve lo que escribes.</li>
+      <li>El código está abierto para quien quiera revisarlo: github.com/quienpaga/quienpaga.github.io.</li>
+    </ul>
+    <p class="ayuda">Este aviso sale cada vez que entras: la página no guarda ni siquiera que ya lo leíste.</p>
+    <button type="button" class="boton boton-oscuro w-full" id="cerrar-privacidad">Entendido: hacer mi cuenta</button>
+  </div>
+</dialog>
 <dialog class="ventana" id="ventana-tarjeta" aria-labelledby="t-tarjeta">
   <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex items-center justify-between gap-gutter-sm">
