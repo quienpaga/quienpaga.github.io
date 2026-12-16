@@ -104,6 +104,33 @@
   // La cuenta es antes de subsidios y contribuciones de estrato.
   const LUZ_POR_KWH = 11.85 + 1.97 + 9.63 + 5.55;   // $29
 
+  // ---------- Negocios del régimen simple (vuelta 16, 16-dic) ----------
+  // Hoy: ET art. 908 (Ley 2277 de 2022, art. 44; texto/et-vigente/pr036.md). Reforma: art. 83 del texto aprobado en primer debate
+  // (pp. 70-71), igual en el art. 84 de la ponencia para segundo debate (pp. 105-106 del PDF); las dos tablas se leyeron en la
+  // imagen escaneada. [hasta (UVT de ingresos brutos del año, sin llegar), tarifa]. La tarifa del rango se cobra sobre todos los
+  // ingresos brutos del año (ET 904), no por tramos, e incluye el ICA del municipio. El régimen llega hasta 100.000 UVT hoy y
+  // hasta 130.000 con la reforma (art. 81). La cuenta no incluye el IVA ni el impuesto al consumo que el negocio cobre.
+  const SIMPLE = {
+    tienda: { nombre: "Tienda, minimercado o peluquería", corto: "Tienda",
+      hoy: [[6000, .012], [15000, .028], [30000, .044], [100000, .056]],
+      reforma: [[6000, .020], [15000, .028], [30000, .081], [100000, .116], [130000, .148]] },
+    comercio: { nombre: "Comercio, taller u oficio", corto: "Comercio o taller",
+      hoy: [[6000, .016], [15000, .020], [30000, .035], [100000, .045]],
+      reforma: [[6000, .018], [15000, .022], [30000, .039], [100000, .054], [130000, .066]] },
+    comidas: { nombre: "Restaurante, comidas o transporte", corto: "Comidas o transporte",
+      hoy: [[6000, .031], [15000, .034], [30000, .040], [100000, .045]],
+      reforma: [[6000, .034], [15000, .038], [30000, .055], [100000, .070], [130000, .082]] },
+    profesional: { nombre: "Servicios profesionales o consultoría", corto: "Servicios profesionales",
+      hoy: [[6000, .059], [15000, .073], [30000, .120], [100000, .145]],
+      reforma: [[6000, .059], [15000, .073], [30000, .120], [100000, .145], [130000, .160]] },
+  };
+  // Tarifa de quien vende "ventasAno" pesos en el año; null si con esas ventas no puede estar en el régimen.
+  function tarifaSimple(actividad, ventasAno, escenario) {
+    const g = SIMPLE[actividad] || SIMPLE.tienda, u = ventasAno / UVT;
+    for (const [hasta, tarifa] of g[escenario === REF ? "reforma" : "hoy"]) if (u < hasta) return tarifa;
+    return null;
+  }
+
   // ---------- Los más ricos (cifras fijas, con su fuente en FUENTES) ----------
   const RICOS = {
     umbralPatrimonio: 72000 * UVT,               // $3.770.928.000
@@ -243,11 +270,13 @@
     return personas > 0 && x <= c.sueldo * SM && x + pareja <= c.hogar * SM ? personas * valor : 0;
   }
 
-  /* Cuenta completa. entrada = { tipo: "empleado" | "independiente" | "informal" | "ninguno", sueldo, personas, pareja,
+  /* Cuenta completa. entrada = { tipo: "empleado" | "independiente" | "informal" | "negocio" | "ninguno", sueldo, personas, pareja,
      cuota, moto, portatil, celular, boletas, comprasEEUU, comprasChina, galones, acpm, apps (al mes, solo empleado),
      cervezas y cajetillas (a la semana), trago (al mes), airbnb y veterinario (al año), carro y bici (precio) }. Cada línea trae su estado:
      "aprobado" (está en el texto aprobado en primer debate), "confirmar" (hoy ninguna) u "hoy" (no cambia). Las cifras van al año.
-     Informal y "ninguno": sin salud ni renta (no cotizan ni declaran en esta cuenta); solo cuenta lo que compran. */
+     Informal y "ninguno": sin salud ni renta (no cotizan ni declaran en esta cuenta); solo cuenta lo que compran.
+     "negocio" (vuelta 16): un negocio del régimen simple; ventas (al mes) y actividad (tienda, comercio, comidas o profesional).
+     El régimen simple reemplaza la renta del negocio; los aportes a salud y pensión del dueño no entran en esta cuenta. */
   function calcular(entrada) {
     const t = entrada.tipo, x = Math.max(0, entrada.sueldo || 0);
     const lineas = [];
@@ -276,6 +305,16 @@
         lineas.push({ id: "cuota", fuente: "cuota", estado: "aprobado", periodo: "mes", hoy: cHoy, reforma: cRef,
                       anualAprobado: 12 * (cHoy - cRef), anualPorConfirmar: 0 });
       }
+    }
+
+    // Negocio del régimen simple (vuelta 16): art. 83 del texto aprobado (art. 84 de la ponencia, igual).
+    if (t === "negocio" && entrada.ventas > 0) {
+      const actividad = SIMPLE[entrada.actividad] ? entrada.actividad : "tienda", ano = 12 * entrada.ventas;
+      const tasaHoy = tarifaSimple(actividad, ano, HOY), tasaRef = tarifaSimple(actividad, ano, REF);
+      const comparable = tasaHoy !== null && tasaRef !== null;
+      lineas.push({ id: "simple", fuente: "simple", estado: "aprobado", periodo: "año", actividad, ventas: entrada.ventas, ventasAno: ano,
+                    tasaHoy, tasaRef, hoy: comparable ? ano * tasaHoy : 0, reforma: comparable ? ano * tasaRef : 0,
+                    anualAprobado: comparable ? ano * (tasaRef - tasaHoy) : 0, anualPorConfirmar: 0 });
     }
 
     const moto = SOAT[entrada.moto];
@@ -429,10 +468,12 @@
       texto: `Artículo 50 de la reforma (texto aprobado en primer debate, p. 48): las bicicletas, bicis eléctricas, motos eléctricas, patines y patinetas, también las eléctricas, quedan sin IVA hasta $26,2 millones (500 UVT). Hoy, solo hasta $2,6 millones (50 UVT; Estatuto Tributario, art. 424, num. 17); encima, las bicicletas y las motos eléctricas pagan 5 % (art. 468-1). La cuenta usa ese 5 %: con una patineta eléctrica, que encima de $2,6 millones paga el 19 % general (lectura propia), la rebaja es mayor. Supuesto: la rebaja llega al precio.` },
     apps: { estado: "aprobado", titulo: "Lo que ganas por apps",
       texto: `La reforma no trae un impuesto especial a lo que se gana manejando o repartiendo por apps (Uber, DiDi, InDrive, Rappi): esa plata cuenta como cualquier ingreso. Lo que cambia es la regla general: el tope para declarar baja a $54,5 millones de ingresos al año (artículo 66, p. 57) y la renta empieza a cobrarse antes (artículo 61, p. 55). La cuenta suma lo de las apps al sueldo para ver si pasas el tope y, si declaras, le resta el 25 % exento, como a cualquier ingreso por trabajo (Estatuto Tributario, art. 206). No resta gastos como la gasolina o el carro, ni cuenta aportes a salud y pensión sobre esa plata: si los pagas, la renta sería algo menor. Si todo lo que te entra es por apps, elige "Prestación de servicios o apps".` },
+    simple: { estado: "aprobado", titulo: "Negocios del régimen simple",
+      texto: `Artículo 83 de la reforma (texto aprobado en primer debate, pp. 70-71), que reescribe el artículo 908 del Estatuto Tributario; la ponencia para segundo debate lo deja igual (artículo 84, pp. 105-106 del PDF). La tarifa del régimen simple depende de lo que el negocio vende en el año y se cobra sobre todo lo vendido, no por tramos (Estatuto Tributario, art. 904); incluye el ICA del municipio. Tiendas pequeñas, minimercados, micromercados y peluquerías: hasta $314 millones al año (6.000 UVT), de 1,2 % a 2,0 %; de $314 a $786 millones, 2,8 % hoy y con la reforma; de $786 a $1.571 millones, de 4,4 % a 8,1 %; de $1.571 a $5.237 millones, de 5,6 % a 11,6 %. Comercio, talleres y oficios: de 1,6 % a 1,8 %, de 2,0 % a 2,2 %, de 3,5 % a 3,9 % y de 4,5 % a 5,4 %. Restaurantes, comidas y transporte: de 3,1 % a 3,4 %, de 3,4 % a 3,8 %, de 4,0 % a 5,5 % y de 4,5 % a 7,0 %. Servicios profesionales: igual. Las tarifas de hoy son las de la Ley 2277 de 2022 (art. 44). La reforma también abre el régimen a negocios que venden hasta $6.809 millones al año (130.000 UVT; hoy, 100.000), con tarifas de 6,6 % a 16 % en ese rango nuevo (artículo 80, p. 69); el anticipo de cada dos meses ya solo lo pagan las empresas, las personas que vendieron más de $183 millones el año anterior (3.500 UVT) y quienes cobran IVA o impuesto al consumo; y quien tiene varias actividades paga la tarifa de la que más ingresos le deja. Según el informe de ponencia para primer debate (p. 24), el Gobierno propuso "ampliar el umbral de ingresos para acceder al régimen, con nuevos rangos de tarifas". La cuenta no incluye el IVA o el impuesto al consumo que cobre el negocio, los descuentos que ya tiene el régimen ni los aportes a salud y pensión del dueño. Trámite: en la reunión de ponentes del 14-dic, el viceministro técnico de Hacienda, Juan Sebastián Betancur, nombró proposiciones "que podrían tener aval del Gobierno nacional", entre ellas "Mantener las tarifas del Régimen Simple de Tributación para el grupo 1, con el fin de proteger las tiendas de barrio" (ponencia para segundo debate, p. 6 del PDF); el texto de esa misma ponencia las sube. Cuántos están: el régimen es voluntario; El Tiempo (7-oct-2024) informó que se habían inscrito 155.510 negocios hasta julio de 2024 y que seguían vigentes unos 132.000, de todas las actividades. No encontramos la cifra oficial de cuántas tiendas y peluquerías están inscritas.` },
     no_cambia: { estado: "aprobado", titulo: "Lo que no cambia",
-      texto: `Netflix, Spotify y los demás servicios digitales de afuera ya pagan IVA de 19 % desde 2018 (Ley 1819 de 2016); el artículo 129 de la reforma solo cambia quién lo retiene. Los restaurantes siguen con 8 % de impuesto al consumo: el artículo 74 sube a 10 % otro, el de yates y aviones en San Andrés (Estatuto Tributario, art. 512-7). Las gaseosas y demás bebidas azucaradas ya pagan un impuesto por cada 100 ml; el artículo 71 (pp. 59-62) lo cobra desde 4 gramos de azúcar y no desde 5, y lo sube $3 o $4 por cada 100 ml frente a 2026 (DIAN, Resolución 000247 de 2025). Las apuestas en línea no pagan IVA (Estatuto Tributario, art. 420, lit. e); en 2026 pagan un impuesto de 16 % sobre lo que se deposita, solo por este año (Decreto Legislativo 240 de 2026). Con la reforma pagarían IVA de 19 % sobre lo que gana la casa: lo apostado menos los premios (artículo 49, p. 47). Cuánto le llega a cada persona no se puede calcular.` },
+      texto: `Netflix, Spotify y los demás servicios digitales de afuera ya pagan IVA de 19 % desde 2018 (Ley 1819 de 2016); el artículo 129 de la reforma solo cambia quién lo retiene. Los restaurantes siguen con 8 % de impuesto al consumo: el artículo 74 sube a 10 % otro, el de yates y aviones en San Andrés (Estatuto Tributario, art. 512-7). Las gaseosas y demás bebidas azucaradas ya pagan un impuesto por cada 100 ml; el artículo 71 (pp. 59-62) lo cobra desde 4 gramos de azúcar y no desde 5, y lo sube $3 o $4 por cada 100 ml frente a 2026 (DIAN, Resolución 000247 de 2025). La ponencia para segundo debate (artículo 70, pp. 87-91 del PDF) lo suaviza: en 2027 cobra desde 5 gramos, como hoy, y desde 2028 desde 4,5; y suma los sueros orales con poco sodio. Las apuestas en línea no pagan IVA (Estatuto Tributario, art. 420, lit. e); en 2026 pagan un impuesto de 16 % sobre lo que se deposita, solo por este año (Decreto Legislativo 240 de 2026). Con la reforma pagarían IVA de 19 % sobre lo que gana la casa: lo apostado menos los premios (artículo 49, p. 47). Cuánto le llega a cada persona no se puede calcular.` },
     luz: { estado: "confirmar", titulo: "Recibo de la luz (nuevo en la ponencia que se vota)",
-      texto: `Artículo 76 de la ponencia mayoritaria para segundo debate, radicada en la Cámara el 14-dic-2026 (pp. 94-96 del PDF): una contribución para "la estabilidad y continuidad" del servicio de energía de $11,85 por kWh en la generación, $1,97 en la transmisión, $9,63 en la distribución y $5,55 en la comercialización: $29 por kWh, que sube cada año con la inflación, desde el 1 de julio de 2027. La CREG la pasa a la tarifa de cada actividad, así que llega al recibo. No la pagan quienes producen su propia energía (autogeneradores, cogeneradores y generación distribuida). La plata va a una subcuenta nueva del FONDES (artículo 77). No estaba en el texto aprobado en primer debate: por eso va "por confirmar" y no suma al total. La cuenta es antes de subsidios: en los estratos 1, 2 y 3 el subsidio cubre parte del consumo básico, y lo que pague cada hogar depende de cómo la CREG la traslade. Un hogar que gasta 150 kWh al mes pagaría unos $4.350 más al mes, $52.200 al año. Con unos 88 TWh al año, serían unos $2,5 billones (cálculo propio).` },
+      texto: `Artículo 76 de la ponencia mayoritaria para segundo debate, radicada en la Cámara el 14-dic-2026 (pp. 94-96 del PDF): una contribución para "la estabilidad y continuidad" del servicio de energía de $11,85 por kWh en la generación, $1,97 en la transmisión, $9,63 en la distribución y $5,55 en la comercialización: $29 por kWh, que sube cada año con la inflación, desde el 1 de julio de 2027. La CREG la pasa a la tarifa de cada actividad, así que llega al recibo; los ponentes lo dicen: "Que el costo llegue a la tarifa no cambia el sujeto pasivo" (p. 16). No la pagan quienes producen su propia energía (autogeneradores, cogeneradores y generación distribuida). La plata va a una subcuenta nueva del FONDES (artículo 77, pp. 96-97): con ella se podrán pagar las deudas vencidas que las empresas intervenidas y las públicas o mixtas en crisis de pagos tienen con generadoras y transmisoras, comprar acciones de esas empresas aun con "retornos iguales a cero o negativos" y darles créditos con garantía de la Nación. No estaba en el texto aprobado en primer debate: por eso va "por confirmar" y no suma al total. La cuenta es antes de subsidios: en los estratos 1, 2 y 3 el subsidio cubre parte del consumo básico, y lo que pague cada hogar depende de cómo la CREG la traslade. Un hogar que gasta 150 kWh al mes pagaría unos $4.350 más al mes, $52.200 al año. Con unos 88 TWh al año, serían unos $2,5 billones (cálculo propio).` },
     normalizacion: { estado: "aprobado", titulo: "Impuesto de normalización",
       texto: `Artículo 98 de la reforma (texto aprobado en primer debate, pp. 94-95; artículo 99 en la ponencia para segundo debate, sin cambios): por el año 2027, quien tenga bienes sin declarar o deudas que no existen puede ponerlos en regla pagando un impuesto del 15 % sobre su valor, y eso no le genera renta ni comparación patrimonial. Sin esta norma, esos bienes pagarían renta (hasta 39 %) y sanciones. Quien escondió plata paga menos que quien declaró a tiempo. No hay cifra oficial de cuánto se deja de recaudar.` },
     ricos_ponencia: { estado: "confirmar", titulo: "Lo que la ponencia agrega a favor de quienes más tienen",
@@ -443,7 +484,7 @@
 
   const API = { UVT, SM, HOY, REF, T241, T383, TOPE_DECLARA, TOPE_PORTATIL, TOPE_CELULAR, TOPE_BOLETA,
                 GASOLINA_POR_GALON, ACPM_POR_GALON, SOAT, RICOS, CUOTA_POR_PERSONA, FUENTES,
-                POR_CERVEZA, ALZA_TRAGO, CAJETILLA, INCAT, ALZA_CARRO, TOPE_BICI, IVA_BICI, LUZ_POR_KWH,
+                POR_CERVEZA, ALZA_TRAGO, CAJETILLA, INCAT, ALZA_CARRO, TOPE_BICI, IVA_BICI, LUZ_POR_KWH, SIMPLE, tarifaSimple,
                 tabla, impuestoPatrimonio, impuestoDividendos, ricos, empleado, independiente, saludPorTramos, rentaConEscenarios, cuotaMonetaria, calcular };
   if (typeof module === "object" && module.exports) module.exports = API;
   else raiz.Calculo = API;

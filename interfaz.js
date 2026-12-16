@@ -1,5 +1,5 @@
 /* Calculadora de la reforma: lo que se ve en la página. Las cuentas están en calculo.js; los textos de los pasos, en relato.js.
-   Diseño: el del equipo en Stitch (14-dic). Las clases son de Tailwind (estilo/): se escriben completas, sin armarlas por partes.
+   Diseño: el de Juan en Stitch (14-dic). Las clases son de Tailwind (estilo/): se escriben completas, sin armarlas por partes.
    Nada sale del navegador: no hay cookies, ni almacenamiento, ni pedidos a otros sitios. La tarjeta para compartir
    se dibuja aquí mismo, en un lienzo, y solo sale del celular si la persona la comparte. */
 {
@@ -18,6 +18,10 @@
   const unos = n => "$" + miles(Math.round(n / 1000) * 1000);
   const dec = (n, d = 1) => n.toFixed(d).replace(".", ",").replace(/,0+$/, "");
   const millones = n => "$" + dec(n / 1e6) + " millones";
+  // Ventas del año en millones, sin decimales y con punto de miles: $144 millones, $1.800 millones.
+  const millonesAno = n => "$" + miles(Math.round(n / 1e6)) + " millones";
+  // Lo que se paga de cada $100 con una tarifa: 0,012 → "$1,20"; 0,02 → "$2".
+  const porCien = t => "$" + dec(100 * t, 2);
   // Millones con punto de miles y un decimal: $1.870,6 millones.
   const millonesD = n => { const d = Math.round(Math.abs(n) / 1e5); return "$" + miles(Math.floor(d / 10)) + (d % 10 ? "," + (d % 10) : "") + " millones"; };
   // Espacio que no se parte entre la cifra y su unidad ("40 %" no deja el "%" solo en la línea de abajo).
@@ -31,7 +35,7 @@
   // ---------- estado ----------
   // Vuelta 14 (15-dic): sale "Lo que baja" (veterinario y bici, pedido del equipo) y entra el recibo de la luz (ponencia, art. 76).
   const CAMPOS = ["sueldo", "cuota", "pareja", "apps", "portatil", "celular", "boletas", "eeuu", "china", "galones", "acpm",
-                  "cervezas", "trago", "cajetillas", "airbnb", "carro", "kwh"];
+                  "cervezas", "trago", "cajetillas", "airbnb", "carro", "kwh", "ventas"];
   const POR_DEFECTO = { cuota: C.CUOTA_POR_PERSONA, portatil: 2000000, celular: 900000, boletas: 400000, eeuu: 300000, china: 400000, galones: 12, acpm: 40,
                         cervezas: 6, trago: 80000, cajetillas: 3, airbnb: 800000, carro: 80000000, kwh: 150 };
   const SIN_MILES = new Set(["galones", "acpm", "cervezas", "cajetillas", "kwh"]);
@@ -44,14 +48,16 @@
   // Con un caso de ejemplo, la página habla en tercera persona: así nadie cree que ya le calcularon lo suyo.
   const voz = () => ejemplo === null
     ? { te: "te", tu: "tu", tus: "tus", pagarias: "pagarías", dejarias: "dejarías", entra: "te entra", aTi: "te costaría a ti", tendrias: "Tendrías", recibes: "recibes", pagan: "te pagan",
-        pagas: "pagas", ganas: "ganas", sigues: "Lo sigues", paraTi: "para ti", sueldo: "tu sueldo" }
+        pagas: "pagas", ganas: "ganas", sigues: "Lo sigues", paraTi: "para ti", sueldo: "tu sueldo", vendes: "vendes" }
     : { te: "le", tu: "su", tus: "sus", pagarias: "pagaría", dejarias: "dejaría", entra: "le entra", aTi: "le costaría a la persona del ejemplo", tendrias: "Tendría", recibes: "recibe", pagan: "le pagan",
-        pagas: "paga", ganas: "gana", sigues: "Lo sigue", paraTi: "en este ejemplo", sueldo: "su sueldo" };
+        pagas: "paga", ganas: "gana", sigues: "Lo sigue", paraTi: "en este ejemplo", sueldo: "su sueldo", vendes: "vende" };
   const cosas = new Set();
 
   function entrada() {
     const si = (cosa, valor) => cosas.has(cosa) ? valor : 0;
-    return { tipo, sueldo: leer("sueldo"), personas: tipo === "empleado" ? personas : 0, pareja: leer("pareja"), cuota: leer("cuota"),
+    // Con "Tengo un negocio" no hay sueldo: lo que se pone son las ventas del negocio (vuelta 16).
+    return { tipo, sueldo: tipo === "negocio" ? 0 : leer("sueldo"), personas: tipo === "empleado" ? personas : 0, pareja: leer("pareja"), cuota: leer("cuota"),
+             ventas: tipo === "negocio" ? leer("ventas") : 0, actividad: $("#actividad").value,
              moto: cosas.has("moto") ? $("#moto").value : "no", portatil: si("portatil", leer("portatil")), celular: si("celular", leer("celular")),
              boletas: si("boletas", leer("boletas")), comprasEEUU: si("internet", leer("eeuu")), comprasChina: si("internet", leer("china")),
              galones: si("gasolina", leer("galones")), acpm: si("acpm", leer("acpm")),
@@ -75,6 +81,8 @@
   const PERSONAS = window.Casos.PERSONAS;
   const EMOJI_CASO = { domiciliario: "motorcycle", "recien-graduada": "laptop", tecnico: "hammer_and_wrench", "con-dos-hijos": "baby_bottle",
                        profesional: "briefcase", contratista: "page_facing_up", "vendedora-informal": "shopping_cart", estudiante: "graduation_cap" };
+  // Los casos sin emoji propio llevan un ícono de Material Symbols (letras/), como la tienda (vuelta 16).
+  const ICONO_CASO = { tendera: "storefront" };
   const emo = (nombre, clase = "w-6 h-6") => `<img src="emoji/${nombre}.webp" alt="" width="48" height="48" class="${clase}" decoding="async">`;
 
   const COSAS = ["luz", "moto", "gasolina", "acpm", "cerveza", "trago", "cigarrillo", "internet", "portatil", "celular", "boletas", "carro", "airbnb"];
@@ -102,6 +110,8 @@
     personas = p.personas || 0;
     $("#apps").value = p.apps ? miles(p.apps) : "";
     $("#sueldo").value = p.sueldo ? miles(p.sueldo) : "";
+    $("#ventas").value = p.negocio ? miles(p.negocio.ventas) : "";
+    $("#actividad").value = p.negocio ? p.negocio.actividad : "tienda";
     ejemplo = i;
     $$("#ejemplos button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
     ponerTipo(p.tipo, true);
@@ -118,6 +128,7 @@
     independiente: "¿Cuánto te pagan al mes, antes de descuentos?",
     informal: "¿Cuánto te entra al mes, más o menos? (opcional: solo para comparar)",
     ninguno: "¿Cuánto te entra al mes? (opcional: mesada o trabajos sueltos)",
+    negocio: "¿Cuánto vende tu negocio al mes?",
   };
   function ponerTipo(t, desdeEjemplo) {
     tipo = t;
@@ -125,6 +136,8 @@
     $$("#tipo button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tipo === t)));
     $("#familia").classList.toggle("oculto", t !== "empleado");
     $("#campo-apps").classList.toggle("oculto", t !== "empleado");
+    $("#campo-sueldo").classList.toggle("oculto", t === "negocio");
+    $("#campo-negocio").classList.toggle("oculto", t !== "negocio");
     $("#etiqueta-sueldo").textContent = ETIQUETA_SUELDO[t];
     pintar();
   }
@@ -133,13 +146,14 @@
   const EMOJI = { salud: "stethoscope", renta: "receipt", cuota: "baby_bottle", soat: "motorcycle", portatil: "laptop", celular: "mobile_phone",
                   boletas: "admission_tickets", compras: "globe_showing_americas", china: "package", gasolina: "fuel_pump", acpm: "delivery_truck", "i-trabajador": "bust_in_silhouette",
                   cerveza: "beer_mug", trago: "tumbler_glass", cigarrillo: "cigarette", airbnb: "bed", carro: "automobile", veterinario: "dog_face", bici: "bicycle",
-                  luz: "receipt" };
-  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio", ponencia: "pill pill-pelea" };
+                  luz: "receipt", simple: "shopping_cart" };
+  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio", ponencia: "pill pill-pelea", gobierno: "pill pill-anuncio" };
 
   // Todo lo de la factura está en el texto aprobado en primer debate: lo dice una vez la cabeza de la factura, no cada renglón (14-dic).
   // Lo que se pelea (o no) va en una línea corta: primero la etiqueta, después la fuente.
-  function renglon({ id, igual = false, baja = false, pendiente = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes }) {
-    const t = igual ? null : R.TRAMITE[id];
+  function renglon({ id, igual = false, baja = false, pendiente = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes, actividad = null }) {
+    const t0 = igual ? null : R.TRAMITE[id];
+    const t = t0 && t0.soloActividad && t0.soloActividad !== actividad ? null : t0;   // la nota del simple es solo para tiendas
     const caja = igual ? "bg-light-surface-container text-light-on-surface-variant" : baja ? "bg-approved-container text-on-approved-container"
       : pendiente ? "bg-pending-container text-on-pending-container" : "bg-light-secondary-container text-light-on-secondary-container";
     return `<li class="renglon" id="mov-${id}">
@@ -243,6 +257,21 @@
         return renglon({ id: "luz", pendiente: true, nombre: "Recibo de la luz",
           detalle: `${miles(l.kwh)} kWh al mes: unos $${miles(C.LUZ_POR_KWH)} más por kWh, desde julio de 2027, antes de subsidios`,
           valor: mas(l.anualPorConfirmar), sub: "al año, por confirmar", fuentes: ["luz"] });
+      case "simple": {
+        const v = voz(), g = C.SIMPLE[l.actividad], ventas = `${g.corto}, ${millones(l.ventas)} al mes`;
+        const nombre = `Impuesto de ${v.tu} negocio`;
+        if (l.tasaHoy === null || l.tasaRef === null) return renglon({ id: "simple", igual: true, nombre,
+          detalle: l.tasaRef === null ? `${ventas}: con esas ventas no puede estar en el régimen simple, ni hoy ni con la reforma`
+            : `${ventas}: hoy no puede estar en el régimen simple (hasta $5.237 millones al año); con la reforma podría, con ${dec(100 * l.tasaRef)} %`,
+          valor: "$0", sub: "no se compara", fuentes: ["simple"] });
+        const d = l.anualAprobado, sube = d > 0.5, pct = 100 * (l.tasaRef / l.tasaHoy - 1);
+        return renglon({ id: "simple", igual: !sube, nombre,
+          detalle: sube ? `${ventas}: del ${dec(100 * l.tasaHoy)} % al ${dec(100 * l.tasaRef)} % de lo que ${v.vendes}`
+            : `${ventas}: con esas ventas sigue en ${dec(100 * l.tasaHoy)} %`,
+          ...(sube ? { valor: mas(d), sub: `${mas(d / 12)} al mes` } : cero),
+          extra: sube ? `<b>Sube ${dec(pct, 0)} %${pct >= 99.5 ? ": más del doble" : pct >= 80 ? ": casi el doble" : ""}.</b> De cada $100 que ${v.vendes}, hoy ${v.pagas} ${porCien(l.tasaHoy)}; con la reforma ${v.pagarias} ${porCien(l.tasaRef)}. Se cobra sobre lo que se vende, no sobre la ganancia.` : "",
+          actividad: l.actividad, fuentes: ["simple"] });
+      }
       case "veterinario":
         return renglon({ id: "veterinario", baja: true, nombre: "IVA del veterinario", detalle: `${pesos(l.gasto)} al año: hoy 19 % → sin IVA`,
           valor: `−${unos(-l.anualAprobado)}`, sub: "al año", fuentes: ["veterinario"] });
@@ -305,7 +334,7 @@
   function titularHTML(r, e) {
     if (!r.lineas.length) return `<div class="flex flex-col gap-1"><span class="font-label text-label-lg text-light-on-surface-variant">Tu cuenta</span>
       <div class="font-display text-display-lg-mobile sm:text-display-md text-light-on-surface-variant">Todavía vacía</div></div>
-      <p class="ayuda">Elige un ejemplo o pon ${e.tipo === "empleado" || e.tipo === "independiente" ? "tu sueldo y " : ""}lo que tienes o compras.</p>`;
+      <p class="ayuda">Elige un ejemplo o pon ${e.tipo === "empleado" || e.tipo === "independiente" ? "tu sueldo y " : e.tipo === "negocio" ? "lo que vende tu negocio y " : ""}lo que tienes o compras.</p>`;
     const a = r.ano.aprobado, p = r.ano.porConfirmar, v = voz(), cobra = a > 0.5, ahorra = a < -0.5;
     const chips = [];
     if (cobra && (e.tipo === "empleado" || e.tipo === "independiente") && r.renta && Math.abs(r.mes.aprobado) > 0.5)
@@ -421,6 +450,39 @@
       : simPat <= C.RICOS.umbralPatrimonio && simDiv === 0 ? "Con menos de $3.771 millones no se paga impuesto al patrimonio, ni hoy ni con la reforma." : "");
   }
 
+  // ---------- negocios del régimen simple: cuánto les sube a los de su actividad (vuelta 16, pedido del equipo del 16-dic) ----------
+  // La tabla del art. 908 para la actividad del negocio, de cada $100 vendidos, con su rango marcado. Sin adjetivos de más:
+  // "casi el doble" solo donde sube 80 % o más, y "más del doble" desde 100 %.
+  const RANGOS_SIMPLE = [[0, 6000], [6000, 15000], [15000, 30000], [30000, 100000], [100000, 130000]];
+  function notaSimpleHTML(l) {
+    const g = C.SIMPLE[l.actividad], u = l.ventasAno / C.UVT, v = voz();
+    const M = x => "$" + miles(Math.round(x * C.UVT / 1e6));
+    const filas = RANGOS_SIMPLE.map(([a, b], i) => {
+      const hoy = g.hoy[i] ? g.hoy[i][1] : null, ref = g.reforma[i][1], pct = hoy ? 100 * (ref / hoy - 1) : null;
+      return { a, b, hoy, ref, pct, aqui: u >= a && u < b, rango: a === 0 ? `Hasta ${M(b)} M` : `${M(a)} a ${M(b)} M`,
+               cambio: hoy === null ? "nuevo" : pct < 0.5 ? "igual" : `+${dec(pct, 0)} %` };
+    });
+    const primera = filas[0], grandes = filas.filter(f => f.pct !== null && f.pct >= 80);
+    const mayor = filas.filter(f => f.pct !== null).sort((x, y) => y.pct - x.pct)[0];
+    let resumen = primera.pct >= 0.5 ? `A los que venden hasta ${M(primera.b)} millones al año les sube ${dec(primera.pct, 0)} %.` : `A los que venden hasta ${M(primera.b)} millones al año no les cambia.`;
+    if (grandes.length) resumen += ` A los que venden entre ${M(grandes[0].a)} y ${M(grandes[grandes.length - 1].b)} millones, ${grandes.every(f => f.pct >= 99.5) ? "más del doble" : "casi el doble o más"}.`;
+    else if (mayor.pct >= 0.5 && mayor !== primera) resumen += ` La subida más grande, ${dec(mayor.pct, 0)} %, es para los que venden de ${mayor.rango.replace(" M", " millones")} al año.`;
+    else if (mayor.pct < 0.5) resumen = "En los rangos de hoy la tarifa no cambia: la reforma solo agrega uno nuevo para negocios más grandes.";
+    const celda = t => t === null ? "—" : "$" + (100 * t).toFixed(2).replace(".", ",");   // con dos decimales, para que se alineen
+    const fila = f => `<tr class="${f.aqui ? "bg-light-secondary-container text-light-on-secondary-container font-bold" : "border-t border-light-outline-variant"}">
+        <td class="py-1.5 pl-2 pr-1">${f.rango}${f.aqui ? ` <span class="ml-1 px-1.5 rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">${ejemplo === null ? "tú" : "ejemplo"}</span>` : ""}</td>
+        <td class="py-1.5 px-1 text-right">${celda(f.hoy)}</td><td class="py-1.5 px-1 text-right">${celda(f.ref)}</td>
+        <td class="py-1.5 pl-1 pr-2 text-right ${f.pct !== null && f.pct >= 80 ? "text-light-secondary font-bold" : ""}">${f.cambio}</td></tr>`;
+    return `<div class="caja-baja">
+      <p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("storefront", "text-light-primary mt-0.5")}<span><b>¿Cuánto les sube a los negocios como ${ejemplo === null ? "el tuyo" : "este"}?</b> ${g.nombre}: lo que pagan de cada $100 que venden en el año, con el ICA incluido.</span></p>
+      <div class="overflow-x-auto"><table class="w-full font-mono text-mono-sm tabular-nums text-light-on-surface">
+        <thead><tr class="font-label text-label-sm text-light-on-surface-variant"><th class="pb-1 pl-2 pr-1 text-left font-semibold">Si venden al año</th><th class="pb-1 px-1 text-right font-semibold">Hoy</th><th class="pb-1 px-1 text-right font-semibold">Reforma</th><th class="pb-1 pl-1 pr-2 text-right font-semibold">Cambio</th></tr></thead>
+        <tbody>${filas.map(fila).join("")}</tbody></table></div>
+      <p class="font-body text-body-md text-light-on-surface">${resumen}</p>
+      <p class="ayuda">El último rango es nuevo: hoy, quien vende más de $5.237 millones al año no puede estar en el régimen simple. ${v.te === "te" ? "Tu" : "Su"} tarifa sale de todo lo vendido en el año, no de la ganancia.</p>
+      <p class="ayuda">El régimen simple es voluntario: en 2024 seguían en él unos 132.000 negocios de todo el país y de todas las actividades (El Tiempo, 7-oct-2024). La subida no les llega a los negocios que no se inscribieron; les llega a los que se formalizaron, y hace más caro formalizarse para los más pequeños.</p></div>`;
+  }
+
   // Primero lo que sube con lo aprobado, luego lo que está por confirmar y al final lo que no cambia.
   const orden = l => (l.anualAprobado > 0.5 ? 0 : l.anualPorConfirmar > 0.5 ? 1 : 2);
   // Lo que no es un cobro sino una plata que se deja de recibir va en su propio grupo de la factura.
@@ -438,6 +500,9 @@
     $("#sueldo-sm").textContent = `${dec(e.sueldo / C.SM)} MÍNIMOS`;
     $("#sueldo-sm").classList.toggle("oculto", !(e.sueldo > 0));
     $$("#rapidos button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === e.sueldo)));
+    $$("#rapidos-ventas button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === e.ventas)));
+    $("#ventas-ano").textContent = `$${miles(Math.round(12 * e.ventas / 1e6))} M AL AÑO`;
+    $("#ventas-ano").classList.toggle("oculto", !(e.ventas > 0));
     $("#campo-cuota").classList.toggle("oculto", personas === 0);
     $("#campo-pareja").classList.toggle("oculto", personas === 0);
     sincronizarRangos();
@@ -460,6 +525,8 @@
     if (resaltado && $("#mov-" + resaltado)) $("#mov-" + resaltado).classList.add("resaltado"); else resaltado = null;
     $("#totales").innerHTML = nb(totalesHTML(r));
     $("#declarar").innerHTML = nb(declararHTML(r.declarar, e));
+    const negocio = r.lineas.find(l => l.id === "simple" && l.tasaHoy !== null && l.tasaRef !== null);
+    $("#nota-simple").innerHTML = negocio ? nb(notaSimpleHTML(negocio)) : "";
     $("#nota-iva").innerHTML = r.lineas.some(l => ["portatil", "celular", "boletas", "compras", "gasolina", "trago"].includes(l.id) && l.anualAprobado > 0.5)
       ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿Y la devolución del IVA?</b> La de hoy sigue. La reforma agrega un piloto, IVA Cero, para una muestra de personas en pobreza o vulnerabilidad: puede tardar 18 meses en arrancar.</span></p>${origen("iva_cero")}</div>`) : "";
     // El presidente prometió quitar el SOAT y el ACPM (9-dic), pero siguen en el texto que se va a votar (pedido del equipo, 15-dic).
@@ -632,7 +699,8 @@
     ctx.fillStyle = fondo; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
     if (borde) { ctx.lineWidth = 3; ctx.strokeStyle = borde; ctx.stroke(); }
   }
-  const OFICIO = { empleado: "con contrato de trabajo", independiente: "por prestación de servicios", informal: "sin contrato", ninguno: "sin ingresos fijos" };
+  const OFICIO = { empleado: "con contrato de trabajo", independiente: "por prestación de servicios", informal: "sin contrato", ninguno: "sin ingresos fijos",
+                   negocio: "con un negocio en el régimen simple" };
   function gema(ctx, x, y, s) {
     ctx.fillStyle = COL.morado; ctx.beginPath(); ctx.roundRect(x, y, s, s, s * 0.22); ctx.fill();
     const P = [[0.3, 0.28], [0.7, 0.28], [0.85, 0.45], [0.5, 0.82], [0.15, 0.45]];
@@ -652,6 +720,7 @@
   function casoTarjeta(e) {
     if (ejemplo !== null) { const q = PERSONAS[ejemplo]; return `Ejemplo: ${q.nombre.toLowerCase()} · ${q.que}`; }
     const partes = [OFICIO[e.tipo]];
+    if (e.tipo === "negocio") partes.push(C.SIMPLE[e.actividad].nombre.toLowerCase());   // sin las ventas: son privadas
     if (e.personas > 0) partes.push(`${e.personas} ${e.personas === 1 ? "hijo o persona" : "hijos o personas"} a cargo`);
     if (cosas.has("moto")) partes.push("con moto");
     if ($("#tarjeta-sueldo").checked && e.sueldo > 0) {
@@ -675,7 +744,7 @@
   const TJ_NOMBRE = { salud: "Salud", renta: "Renta", cuota: "Subsidio de la caja", soat: "SOAT de la moto", portatil: "IVA del portátil",
                       celular: "IVA del celular", boletas: "IVA de las boletas", compras: "IVA de compras a EE. UU.", acpm: "Precio del ACPM",
                       gasolina: "IVA de la gasolina", cerveza: "Cerveza", trago: "IVA del trago", cigarrillo: "Impuesto del cigarrillo",
-                      airbnb: "Airbnb y parecidos", carro: "Impuesto del carro nuevo" };
+                      airbnb: "Airbnb y parecidos", carro: "Impuesto del carro nuevo", simple: "Impuesto del negocio" };
   // El presidente prometió quitarlos (9-dic), pero siguen en el texto que se va a votar: llevan asterisco y nota.
   const PROMESA = new Set(["soat", "acpm"]);
   // Vuelta 14: diagramación de Gemini (15-dic) con los textos revisados con ChatGPT. Si algo no cabe, se achica en este orden:
@@ -825,7 +894,7 @@
     ctx.fillStyle = VERDE; ctx.beginPath(); ctx.roundRect(X, yPill, wu, 58, 16); ctx.fill();
     ctx.fillStyle = COL.blanco; ctx.fillText(ENLACE_CORTO, X + 24, yPill + 38);
     // Los artículos de la reforma que usa la tarjeta: los de siempre más los de las compras de esta cuenta.
-    const ART = { trago: 40, cigarrillo: 44, cerveza: 46, bici: 50, carro: 72, airbnb: 76 };
+    const ART = { trago: 40, cigarrillo: 44, cerveza: 46, bici: 50, carro: 72, airbnb: 76, simple: 83 };
     const arts = [...new Set([20, 22, 31, 37, 53, 56, 60, 61, 66, 161, ...r.lineas.map(l => ART[l.id]).filter(Boolean)])].sort((x, z) => x - z);
     const PIE = `Fuente: texto aprobado en primer debate de la reforma del Gobierno (Ley de Rescate Económico, publicado el 11-dic-2026), arts. ${arts.slice(0, -1).join(", ")} y ${arts[arts.length - 1]}${luz ? "; la luz, ponencia para segundo debate, art. 76" : ""}. Patrimonio: DIAN, vía La República (18-ago-2026). Cálculos propios: cada cifra, con su fuente, está en la calculadora.`;
     ctx.font = `400 19px ${TXT}`; ctx.fillStyle = GRIS2;
@@ -895,12 +964,17 @@
 
   // ---------- arranque ----------
   $("#ejemplos").innerHTML = PERSONAS.map((p, i) =>
-    `<button type="button" class="ejemplo" data-i="${i}" aria-pressed="false">${emo(EMOJI_CASO[p.slug] || "bust_in_silhouette", "emo")}<span>${p.nombre}</span><small>${p.sueldo ? `$${dec(p.sueldo / 1e6)} M` : "sin ingresos"}</small></button>`).join("");
+    `<button type="button" class="ejemplo" data-i="${i}" aria-pressed="false">${ICONO_CASO[p.slug] ? ic(ICONO_CASO[p.slug], "text-[24px] text-light-primary") : emo(EMOJI_CASO[p.slug] || "bust_in_silhouette", "emo")}<span>${p.nombre}</span><small>${p.negocio ? `vende $${dec(p.negocio.ventas / 1e6)} M` : p.sueldo ? `$${dec(p.sueldo / 1e6)} M` : "sin ingresos"}</small></button>`).join("");
   $("#ejemplos").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ponerPersona(+b.dataset.i); });
   $("#rapidos").innerHTML = [[C.SM, "1 mínimo"], [2500000, "$2,5 M"], [4000000, "$4 M"], [6000000, "$6 M"], [10000000, "$10 M"]]
     .map(([v, t]) => `<button type="button" class="rapido" data-v="${v}" aria-pressed="false">${t}</button>`).join("");
   $("#rapidos").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $("#sueldo").value = miles(+b.dataset.v); dejarEjemplo(); pintar(); });
   $("#tipo").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ponerTipo(b.dataset.tipo); });
+  // Ventas rápidas del negocio (vuelta 16): de una tienda pequeña a una que ya paga casi el doble.
+  $("#rapidos-ventas").innerHTML = [[5e6, "$5 M"], [12e6, "$12 M"], [25e6, "$25 M"], [70e6, "$70 M"], [150e6, "$150 M"]]
+    .map(([v, t]) => `<button type="button" class="rapido" data-v="${v}" aria-pressed="false">${t}</button>`).join("");
+  $("#rapidos-ventas").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $("#ventas").value = miles(+b.dataset.v); dejarEjemplo(); pintar(); });
+  $("#actividad").addEventListener("change", () => { dejarEjemplo(); pintar(); });
   $("#compras").addEventListener("click", ev => {
     const b = ev.target.closest("button[data-cosa]"); if (!b) return;
     ponerCosa(b.dataset.cosa, !cosas.has(b.dataset.cosa)); dejarEjemplo(); pintar();
@@ -925,7 +999,7 @@
     if (ev.target.closest("#limpiar")) {
       for (const id of CAMPOS) $("#" + id).value = valorInicial(id);
       for (const c of [...cosas]) ponerCosa(c, false);
-      personas = 0; dejarEjemplo(); ponerTipo("empleado");
+      personas = 0; $("#actividad").value = "tienda"; dejarEjemplo(); ponerTipo("empleado");
       $("#sueldo").focus();
     }
     if (ev.target.closest("[data-abrir-tarjeta]")) abrirTarjeta();

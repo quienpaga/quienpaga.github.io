@@ -104,11 +104,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm" id="tipo" role="group" aria-labelledby="t-trabajo">
           <button type="button" class="opcion" data-tipo="empleado" aria-pressed="true"><img src="emoji/briefcase.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Con contrato de trabajo</strong><small>Nómina, con prima</small></span></button>
           <button type="button" class="opcion" data-tipo="independiente" aria-pressed="false"><img src="emoji/page_facing_up.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Prestación de servicios o apps</strong><small>Cuenta de cobro, Uber, DiDi, Rappi</small></span></button>
+          <button type="button" class="opcion" data-tipo="negocio" aria-pressed="false"><span class="ms" data-icono="storefront" aria-hidden="true"></span><span class="flex flex-col"><strong>Tengo un negocio</strong><small>Tienda, peluquería, taller o restaurante</small></span></button>
           <button type="button" class="opcion" data-tipo="informal" aria-pressed="false"><img src="emoji/shopping_cart.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Informal o rebusque</strong><small>Sin contrato ni planilla</small></span></button>
           <button type="button" class="opcion" data-tipo="ninguno" aria-pressed="false"><img src="emoji/graduation_cap.webp" alt="" width="40" height="40" class="emo" loading="lazy" decoding="async"><span class="flex flex-col"><strong>Sin ingresos</strong><small>Estudio o mesada</small></span></button>
         </div>
 
-        <div class="caja-baja">
+        <div class="caja-baja" id="campo-sueldo">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <label class="etiqueta" for="sueldo" id="etiqueta-sueldo">¿Cuánto ganas al mes, antes de descuentos?</label>
             <span id="sueldo-sm" class="px-2.5 py-1 rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums oculto"></span>
@@ -117,6 +118,28 @@
           <div class="py-1"><input class="deslizador" type="range" id="sueldo-rango" data-para="sueldo" min="0" max="15000000" step="50000" value="0" aria-label="Deslizar lo que te entra al mes"></div>
           <div class="rapidos flex flex-wrap items-center gap-2" id="rapidos" aria-label="Cifras rápidas"></div>
           <p class="ayuda" id="ayuda-sueldo">El salario mínimo de 2026 es $1.750.905.</p>
+        </div>
+
+        <!-- Negocio del régimen simple (vuelta 16, 16-dic): reemplaza el sueldo cuando se elige "Tengo un negocio". -->
+        <div class="caja-baja gap-2.5 oculto" id="campo-negocio">
+          <div class="flex flex-col gap-1">
+            <label class="etiqueta" for="actividad">¿Qué negocio es?</label>
+            <select id="actividad" class="w-full min-h-[46px] rounded border-light-outline-variant bg-light-surface-container-lowest px-3 font-body text-body-md text-light-on-surface">
+              <option value="tienda">Tienda, minimercado o peluquería</option>
+              <option value="comercio">Comercio, taller u oficio (mecánico, electricista, albañil)</option>
+              <option value="comidas">Restaurante, venta de comidas o transporte</option>
+              <option value="profesional">Servicios profesionales o consultoría</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap mt-1">
+            <label class="etiqueta" for="ventas">¿Cuánto vende tu negocio al mes?</label>
+            <span id="ventas-ano" class="px-2.5 py-1 rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums oculto"></span>
+          </div>
+          <div class="campo-num"><span>$</span><input class="entrada-num" id="ventas" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="ayuda-ventas"><span>al mes</span></div>
+          <div class="py-1"><input class="deslizador" type="range" id="ventas-rango" data-para="ventas" min="0" max="150000000" step="500000" value="0" aria-label="Deslizar lo que vende tu negocio al mes"></div>
+          <div class="rapidos flex flex-wrap items-center gap-2" id="rapidos-ventas" aria-label="Cifras rápidas de ventas"></div>
+          <p class="ayuda" id="ayuda-ventas">Todo lo que vendes, antes de pagar mercancía, arriendo o sueldos: una tienda que vende $400.000 al día vende unos $12 millones al mes. La cuenta es para negocios inscritos en el régimen simple de la DIAN (lo dice tu RUT); si el tuyo no lo está, esta parte no te toca.</p>
+          <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="simple"></p></div></details>
         </div>
 
         <div class="caja-baja gap-2" id="campo-apps">
@@ -321,6 +344,7 @@
           <p class="font-label text-label-lg text-approved text-center" id="mensaje-compartir" aria-live="polite"></p>
         </section>
         <div id="declarar"></div>
+        <div id="nota-simple"></div>
         <div id="nota-iva"></div>
         <div id="nota-promesa"></div>
         <a href="#pasos-banda" class="boton boton-borde w-full oculto" id="pasos-ir"><span class="ms" data-icono="expand_more" aria-hidden="true"></span>Explícamelo en 4 pasos</a>
@@ -504,7 +528,8 @@
         <li>El precio de la gasolina corriente, que la reforma también lleva al precio internacional (artículo 22): la prensa no dice cuánto subiría.</li>
         <li>Lo que paga tu empresa por tu nómina, y los cambios a los vapeadores, las bebidas azucaradas y el impuesto al carbono de los combustibles.</li>
         <li>Las pocas rebajas de la reforma: el IVA del veterinario de perros y gatos y el de las bicis y motos eléctricas de hasta $26,2 millones.</li>
-        <li>Los negocios que pagan por el régimen simple (las tarifas aprobadas no se conocen), docentes oficiales, Fuerzas Militares y Policía (tienen otras tarifas de salud) y pensionados.</li>
+        <li>De los negocios, solo el impuesto del régimen simple (en el paso 1, "Tengo un negocio"): no el IVA o el impuesto al consumo que cobran, ni la renta de los negocios que no están en ese régimen.</li>
+        <li>Docentes oficiales, Fuerzas Militares y Policía (tienen otras tarifas de salud) y pensionados.</li>
         <li>Los otros topes para declarar: lo que tienes, lo que pagas con tarjeta, lo que compras y lo que consignas.</li>
         <li>Para sueldos de más de 16 salarios mínimos (unos $28 millones), la cuenta es aproximada.</li>
       </ul>
@@ -512,9 +537,9 @@
   </section>
 
   <footer class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-sm text-light-on-surface-variant font-body text-body-md">
-    <p><b class="text-light-on-surface">Fuentes:</b> Proyecto de Ley de Rescate Económico (PL 477 de 2026 Cámara, 328 de 2026 Senado), texto aprobado en primer debate por las comisiones económicas conjuntas el 3 y el 4-dic-2026, publicado por la Cámara el 11-dic-2026 (es un escaneo: lo leímos con reconocimiento de texto y revisamos cada cifra en su página). Arts. 20 (SOAT), 22 (ACPM), 31 (salud), 37 (subsidio de la caja), 48 (IVA Cero), 53 y 59 (gasolina), 56 (boletas), 60, 61, 64, 65 y 66 (renta y quién declara), 62 (dividendos), 77 (ICA y 4 por mil), 78 (empresas y bancos), 130 y 132 (compras por plataformas) y 161 (portátil, celular, compras a Estados Unidos, personas a cargo y patrimonio). Ponencia mayoritaria para segundo debate (Cámara, radicada el 14-dic-2026; PDF escaneado de 294 páginas): arts. 20 y 22 (sin cambios), 45 a 47 (cerveza), 76 (contribución a la energía), 124 (casas matrices) y 161 (fechas y derogatorias); el art. 98 del texto aprobado (normalización) es el 99. Ponencia alternativa de primer debate, p. 35. Ponencia negativa para segundo debate de Jorge Hernán Bastidas (14-dic-2026), sección 2.6, con la estimación de Banco de Bogotá (4-dic-2026).</p>
-    <p>Estatuto Tributario vigente, arts. 27, 206, 240, 241, 242, 254-1, 294-3, 296-3, 336, 383, 387, 424, 428 y 592. Ley 100 de 1993, art. 204. Ley 789 de 2002, art. 3. Ley 2277 de 2022, art. 73. Decreto 2497 de 2022. Fasecolda, tarifas del SOAT de 2026. CREG, Circular 339 de 2026. DIAN, vía La República (18-ago-2026). El Universal (16-feb-2026), cuota de las cajas. El Espectador (26-nov-2025). RCN y Valora Analitik (18-nov-2026). Prensa del 4-dic-2026 sobre el primer debate: El Heraldo, El Tiempo, El Colombiano, La República, El País, Actualícese y Blu Radio. Cálculos propios.</p>
-    <p>La cuenta se hace en tu celular: sin cookies, sin guardar nada y sin pedirle nada a otros sitios. Sin firma: cópiala y compártela. Versión del 15 de diciembre de 2026.</p>
+    <p><b class="text-light-on-surface">Fuentes:</b> Proyecto de Ley de Rescate Económico (PL 477 de 2026 Cámara, 328 de 2026 Senado), texto aprobado en primer debate por las comisiones económicas conjuntas el 3 y el 4-dic-2026, publicado por la Cámara el 11-dic-2026 (es un escaneo: lo leímos con reconocimiento de texto y revisamos cada cifra en su página). Arts. 20 (SOAT), 22 (ACPM), 31 (salud), 37 (subsidio de la caja), 48 (IVA Cero), 53 y 59 (gasolina), 56 (boletas), 60, 61, 64, 65 y 66 (renta y quién declara), 62 (dividendos), 77 (ICA y 4 por mil), 78 (empresas y bancos), 80 y 83 (régimen simple), 130 y 132 (compras por plataformas) y 161 (portátil, celular, compras a Estados Unidos, personas a cargo y patrimonio). Ponencia mayoritaria para segundo debate (Cámara, radicada el 14-dic-2026; PDF escaneado de 294 páginas): arts. 20 y 22 (sin cambios), 45 a 47 (cerveza), 70 (bebidas azucaradas), 76 y 77 (contribución a la energía y su destino), 84 (régimen simple, sin cambios), 124 (casas matrices) y 161 (fechas y derogatorias); el art. 98 del texto aprobado (normalización) es el 99. Ponencia alternativa de primer debate, p. 35. Ponencia negativa para segundo debate de Jorge Hernán Bastidas (14-dic-2026), sección 2.6, con la estimación de Banco de Bogotá (4-dic-2026).</p>
+    <p>Estatuto Tributario vigente, arts. 27, 206, 240, 241, 242, 254-1, 294-3, 296-3, 336, 383, 387, 424, 428, 592, 904, 905 y 908. Ley 100 de 1993, art. 204. Ley 789 de 2002, art. 3. Ley 2277 de 2022, arts. 44 y 73. Decreto 2497 de 2022. Fasecolda, tarifas del SOAT de 2026. CREG, Circular 339 de 2026. DIAN, vía La República (18-ago-2026). El Universal (16-feb-2026), cuota de las cajas. El Espectador (26-nov-2025). RCN y Valora Analitik (18-nov-2026). Prensa del 4-dic-2026 sobre el primer debate: El Heraldo, El Tiempo, El Colombiano, La República, El País, Actualícese y Blu Radio. Cálculos propios.</p>
+    <p>La cuenta se hace en tu celular: sin cookies, sin guardar nada y sin pedirle nada a otros sitios. Sin firma: cópiala y compártela. Versión del 16 de diciembre de 2026.</p>
   </footer>
 </div>
 
@@ -524,24 +549,28 @@
   <button type="button" class="inline-flex items-center gap-1.5 shrink-0 min-h-11 px-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg" data-compartir-mio><span class="ms" data-icono="share" aria-hidden="true"></span>Compartir</button>
 </div>
 
-<!-- La tarjeta para compartir -->
-<dialog class="ventana" id="ventana-privacidad" aria-labelledby="t-privacidad">
-  <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="flex items-start gap-3">
-      <img src="emoji/mobile_phone.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" decoding="async">
-      <h2 id="t-privacidad" class="font-headline text-headline-md text-balance">Tus datos no salen de tu celular o computador</h2>
+<!-- Aviso de privacidad (vuelta 16): en el celular es una hoja que sale desde abajo, corta, con el botón siempre a la vista y
+     el detalle plegado. Abre en el título (autofocus), no en el botón: así no arranca bajada hasta el final. -->
+<dialog class="ventana hoja" id="ventana-privacidad" aria-labelledby="t-privacidad" aria-describedby="d-privacidad">
+  <div class="hoja-cuerpo">
+    <span class="hoja-asa" aria-hidden="true"></span>
+    <div class="flex items-center gap-3">
+      <img src="emoji/mobile_phone.webp" alt="" width="48" height="48" class="w-10 h-10 shrink-0" decoding="async">
+      <h2 id="t-privacidad" tabindex="-1" autofocus class="font-headline text-title-lg sm:text-headline-md text-balance outline-none">Tus datos no salen de tu celular</h2>
     </div>
-    <ul class="flex flex-col gap-2.5 font-body text-body-md text-light-on-surface-variant list-disc pl-5">
-      <li><b class="text-light-on-surface">La cuenta se hace aquí, en tu navegador.</b> Lo que escribes (tu sueldo, lo que compras) no se envía a ningún servidor.</li>
-      <li><b class="text-light-on-surface">No se guarda nada.</b> No hay cookies, ni rastreadores, ni registro de visitas propio. Al cerrar la página, se borra.</li>
-      <li><b class="text-light-on-surface">No te pide nombre, correo ni cédula.</b> La tarjeta para compartir se arma en tu equipo y solo sale si tú la mandas.</li>
-      <li>GitHub, donde está guardada la página, sabe que alguien la abrió, como pasa con cualquier sitio web. No ve lo que escribes.</li>
-      <li>El código está abierto para quien quiera revisarlo: github.com/quienpaga/quienpaga.github.io.</li>
+    <p id="d-privacidad" class="font-body text-body-md text-light-on-surface">La cuenta se hace aquí, en tu celular o computador. Lo que escribes (tu sueldo, lo que compras) no se envía ni se guarda.</p>
+    <ul class="flex flex-col gap-1.5 font-body text-body-md text-light-on-surface-variant">
+      <li class="flex items-start gap-2"><span class="ms text-approved mt-0.5" data-icono="check" aria-hidden="true"></span><span>No pide nombre, correo ni cédula.</span></li>
+      <li class="flex items-start gap-2"><span class="ms text-approved mt-0.5" data-icono="check" aria-hidden="true"></span><span>Sin cookies ni rastreadores: al cerrar la página, se borra.</span></li>
+      <li class="flex items-start gap-2"><span class="ms text-approved mt-0.5" data-icono="check" aria-hidden="true"></span><span>La tarjeta para compartir se hace en tu equipo y solo sale si tú la mandas.</span></li>
     </ul>
-    <p class="ayuda">Este aviso sale cada vez que entras: la página no guarda ni siquiera que ya lo leíste.</p>
-    <button type="button" class="boton boton-oscuro w-full" id="cerrar-privacidad">Entendido: hacer mi cuenta</button>
+    <details class="fuente"><summary>¿Cómo lo sé?</summary><div><p>La página no tiene servidor propio: es un archivo que tu navegador baja y corre. GitHub, donde está guardada, sabe que alguien la abrió, como pasa con cualquier sitio web, pero no ve lo que escribes. El código está abierto para quien quiera revisarlo: <span class="whitespace-nowrap">github.com/</span><wbr><span class="whitespace-nowrap">quienpaga/</span><wbr><span class="whitespace-nowrap">quienpaga.github.io</span>. Este aviso sale cada vez que entras porque la página no guarda ni siquiera que ya lo leíste.</p></div></details>
+  </div>
+  <div class="hoja-pie">
+    <button type="button" class="boton boton-oscuro w-full" id="cerrar-privacidad">Entendido, hacer mi cuenta</button>
   </div>
 </dialog>
+<!-- La tarjeta para compartir -->
 <dialog class="ventana" id="ventana-tarjeta" aria-labelledby="t-tarjeta">
   <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex items-center justify-between gap-gutter-sm">

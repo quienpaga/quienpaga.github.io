@@ -31,6 +31,11 @@
     soat: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se votará: la ponencia para segundo debate lo deja igual (art. 20). El Congreso decide si lo saca." },
     // Nuevo en la ponencia para segundo debate (art. 76, pp. 94-96 del PDF): no está en el texto aprobado, va por confirmar.
     luz: { estado: "ponencia", etiqueta: "Nuevo en la ponencia que se vota", texto: "No estaba en el texto aprobado en primer debate: lo agregó la ponencia para segundo debate (art. 76, 14-dic). Si las plenarias lo aprueban, se cobra desde julio de 2027." },
+    // Régimen simple, solo tiendas y peluquerías (grupo 1): ponencia para segundo debate, p. 6 del PDF (reunión de ponentes del 14-dic).
+    // El viceministro técnico nombró proposiciones "que podrían tener aval del Gobierno nacional", entre ellas mantener las tarifas
+    // del grupo 1; el articulado de la misma ponencia las sube (art. 84). Lo verificó el hilo de la guía del segundo debate (16-dic).
+    simple: { estado: "gobierno", soloActividad: "tienda", etiqueta: "El Gobierno dice que podría cambiarlo",
+      texto: "En la reunión de ponentes del 14-dic, el viceministro técnico de Hacienda dijo que el Gobierno podría apoyar que tiendas y peluquerías sigan con la tarifa de hoy (ponencia para segundo debate, p. 6). Pero el texto que se votará la sube (art. 84). El Congreso decide." },
     // Proposición 066 del senador Ariel Ávila (18-nov), informe de ponencia, p. 41: no se recogió (pieza 2026-12-08-celular-de-un-millon, FR).
     portatil: { estado: "nadie", etiqueta: "Nadie lo pelea", texto: "El senador Ariel Ávila propuso dejar sin IVA los computadores y celulares baratos (18-nov) y no se recogió. Si nadie presiona, pasa." },
     // 15-dic: el proyecto de tabaco (PL 243 de 2026 Senado, 136 de 2025 Cámara), conciliado el 1-dic, espera la firma del presidente.
@@ -41,7 +46,8 @@
                          portatil: "el IVA del portátil", celular: "el IVA del celular", boletas: "el IVA de las boletas",
                          acpm: "el precio del ACPM", luz: "el cobro nuevo a la luz", gasolina: "el IVA de la gasolina", compras: "el IVA de las compras a Estados Unidos",
                          cerveza: "la cerveza", trago: "el IVA del trago", cigarrillo: "el impuesto del cigarrillo", airbnb: "el impuesto de Airbnb",
-                         carro: "el impuesto del carro nuevo", veterinario: "el IVA del veterinario", bici: "el IVA de la bici" };
+                         carro: "el impuesto del carro nuevo", veterinario: "el IVA del veterinario", bici: "el IVA de la bici",
+                         simple: "el impuesto del negocio" };
   // Lo que el Gobierno anunció que quita (9-dic), dicho como medida y no como cosa.
   const ANUNCIO_CORTO = { soat: "lo del SOAT de las motos", acpm: "lo del ACPM (diésel)" };
 
@@ -108,8 +114,8 @@
       texto: `Es el impuesto al patrimonio de ${CON_PATRIMONIO}: ${miles(Math.floor(PISO / C.SM))} meses de salario mínimo.`,
     });
     // 3. Abstracto: en proporción de lo que entra en el año. Lo que la reforma te cobra frente a lo que le perdona a quien vive de
-    //    dividendos. Lo que él pagaría en total como persona sale solo si es menos de lo que la reforma te sube a ti (pedido del
-    //    equipo, 15-dic): así la frase es cierta cada vez que aparece.
+    //    dividendos. Lo que él pagaría en total como persona sale solo si es menos de lo que la reforma te sube a ti (pedido de
+    //    Juan, 15-dic): así la frase es cierta cada vez que aparece.
     const ej = C.RICOS.ejemploDividendos, rico = dec(100 * ej.menos / ej.dividendos), perdona = `$${miles(Math.floor(ej.menos / 1e7) * 10)} millones`;
     const sRico = C.ricos(ej.patrimonio, ej.dividendos), totalRico = 100 * sRico.dividendosRef / ej.dividendos;
     const pctN = cobra && ing > 0 ? 100 * a / ing : null, pct = pctN === null ? null : dec(pctN);
@@ -135,6 +141,8 @@
     if (nadie.length) texto += `Nadie está peleando ${y(nadie)}: si nadie presiona, pasa. `;
     if (anuncio.length) texto += `El presidente prometió quitar ${y(anuncio)}, pero ${anuncio.length > 1 ? "siguen" : "sigue"} en el texto que se votará: el Congreso decide. `;
     if (r.lineas.some(l => l.id === "luz")) texto += "La ponencia que se vota agrega un cobro nuevo a la luz, desde julio de 2027. ";
+    if (r.lineas.some(l => l.id === "simple" && l.actividad === "tienda" && l.anualAprobado > 0.5))
+      texto += "El Gobierno dijo que podría dejarles la tarifa de hoy a las tiendas, pero el texto que se votará la sube. ";
     texto += "Haz la cuenta con alguien y pregunten cómo votarán sus congresistas.";
     salida.push({ paso: 4, modo: "accion", cifra: "Todavía no es ley", titulo: "porque faltan las votaciones finales en el Senado y la Cámara de Representantes", texto });
     return salida;
@@ -160,7 +168,7 @@
   ];
 
   // ¿Y en otros países? Qué parte de todo lo que recauda cada país sale de la renta de las personas (código 1100 de la
-  // OCDE), en 2024. Comparación con la OCDE, América Latina y países de ingreso parecido (vuelta 11, 15-dic: el equipo pidió no
+  // OCDE), en 2024. Comparación con la OCDE, América Latina y países de ingreso parecido (vuelta 11, 15-dic: Juan pidió no
   // compararse con Europa). Verbatim, tabla de renta de personas de Revenue Statistics 2026 (OCDE, 10-dic-2026): OCDE, México,
   // Turquía, Chile, Colombia y Costa Rica. Cálculo propio con las tablas por país de Revenue Statistics in Latin America and
   // the Caribbean 2026 (OCDE y CEPAL, mayo de 2026): Brasil, Perú, Uruguay y Argentina (1100 sobre el total). Promedio de

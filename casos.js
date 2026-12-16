@@ -13,6 +13,9 @@
     { slug: "contratista", quien: "un contratista", nombre: "Contratista", que: "por prestación de servicios, $6 millones al mes", icono: "i-factura", tipo: "independiente", sueldo: 6000000, cosas: {} },
     { slug: "vendedora-informal", quien: "una vendedora informal", nombre: "Vendedora informal", que: "sin contrato, $1,6 millones al mes, celular nuevo y compras en Shein", icono: "i-carrito", tipo: "informal",
       sueldo: 1600000, cosas: { celular: 800000, internet: { china: 300000, eeuu: 0 } } },
+    // Vuelta 16 (16-dic): una tienda de barrio en el régimen simple que vende unos $400.000 al día (art. 83 del texto aprobado).
+    { slug: "tendera", quien: "una tendera", nombre: "Dueña de tienda", que: "tienda de barrio en el régimen simple que vende $12 millones al mes", icono: "i-tienda", tipo: "negocio",
+      sueldo: 0, negocio: { ventas: 12000000, actividad: "tienda" }, cosas: {} },
     { slug: "estudiante", quien: "un estudiante", nombre: "Estudiante", que: "sin ingresos, con portátil, celular y un concierto", icono: "i-birrete", tipo: "ninguno", sueldo: 0,
       cosas: { portatil: 2500000, celular: 1000000, boletas: 300000 } },
   ];
@@ -22,7 +25,8 @@
     const k = p.cosas, net = k.internet || {};
     return { tipo: p.tipo, sueldo: p.sueldo, personas: p.tipo === "empleado" ? (p.personas || 0) : 0, pareja: 0, cuota: C.CUOTA_POR_PERSONA,
              moto: k.moto || "no", portatil: k.portatil || 0, celular: k.celular || 0, boletas: k.boletas || 0,
-             comprasEEUU: net.eeuu || 0, comprasChina: net.china || 0, galones: k.gasolina || 0, acpm: k.acpm || 0, luz: k.luz || 0 };
+             comprasEEUU: net.eeuu || 0, comprasChina: net.china || 0, galones: k.gasolina || 0, acpm: k.acpm || 0, luz: k.luz || 0,
+             ventas: p.negocio ? p.negocio.ventas : 0, actividad: p.negocio ? p.negocio.actividad : "tienda" };
   }
 
   const API = { PERSONAS, entradaDe };
