@@ -1,5 +1,5 @@
 /* Calculadora de la reforma: lo que se ve en la página. Las cuentas están en calculo.js; los textos de los pasos, en relato.js.
-   Diseño: el de Juan en Stitch (14-dic). Las clases son de Tailwind (estilo/): se escriben completas, sin armarlas por partes.
+   Diseño: el del equipo en Stitch (14-dic). Las clases son de Tailwind (estilo/): se escriben completas, sin armarlas por partes.
    Nada sale del navegador: no hay cookies, ni almacenamiento, ni pedidos a otros sitios. La tarjeta para compartir
    se dibuja aquí mismo, en un lienzo, y solo sale del celular si la persona la comparte. */
 {
@@ -147,12 +147,12 @@
                   boletas: "admission_tickets", compras: "globe_showing_americas", china: "package", gasolina: "fuel_pump", acpm: "delivery_truck", "i-trabajador": "bust_in_silhouette",
                   cerveza: "beer_mug", trago: "tumbler_glass", cigarrillo: "cigarette", airbnb: "bed", carro: "automobile", veterinario: "dog_face", bici: "bicycle",
                   luz: "receipt", simple: "shopping_cart" };
-  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio", ponencia: "pill pill-pelea", gobierno: "pill pill-anuncio" };
+  const PILL = { pelea: "pill pill-pelea", anuncio: "pill pill-anuncio", nadie: "pill pill-nadie", otra: "pill pill-anuncio", ponencia: "pill pill-pelea", gobierno: "pill pill-anuncio", cayo: "pill pill-cayo" };
 
   // Todo lo de la factura está en el texto aprobado en primer debate: lo dice una vez la cabeza de la factura, no cada renglón (14-dic).
   // Lo que se pelea (o no) va en una línea corta: primero la etiqueta, después la fuente.
   function renglon({ id, igual = false, baja = false, pendiente = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes, actividad = null }) {
-    const t0 = igual ? null : R.TRAMITE[id];
+    const t0 = igual && !(R.TRAMITE[id] && R.TRAMITE[id].estado === "cayo") ? null : R.TRAMITE[id];
     const t = t0 && t0.soloActividad && t0.soloActividad !== actividad ? null : t0;   // la nota del simple es solo para tiendas
     const caja = igual ? "bg-light-surface-container text-light-on-surface-variant" : baja ? "bg-approved-container text-on-approved-container"
       : pendiente ? "bg-pending-container text-on-pending-container" : "bg-light-secondary-container text-light-on-secondary-container";
@@ -199,19 +199,20 @@
       case "cuota": {
         const d = l.hoy - l.reforma, pierde = d > 0.5;
         const v = voz(), quienes = e.personas === 1 ? `${v.tu} hijo o persona a cargo` : `${v.tus} ${e.personas} hijos o personas a cargo`;
-        return renglon({ id: "cuota", igual: !pierde, nombre: "Subsidio de la caja",
+        return renglon({ id: "cuota", igual: !pierde, pendiente: pierde, nombre: "Subsidio de la caja",
           detalle: `por ${quienes}: ${pesos(l.hoy)} → ${pesos(l.reforma)} al mes`,
-          ...(pierde ? { valor: mas(12 * d), sub: `${mas(d)} al mes` } : cero),
+          ...(pierde ? { valor: mas(12 * d), sub: "al año, por confirmar" } : cero),
           nota: pierde ? "Desde 2027 solo lo reciben quienes ganan hasta 2 salarios mínimos ($3,5 millones) y cuyo hogar no pasa de 3 ($5,3 millones)."
             : l.hoy === 0 ? `Hoy no lo ${v.recibes}: es para quienes ganan hasta 4 salarios mínimos ($7 millones), con un hogar de hasta 6 ($10,5 millones).`
             : `${v.sigues} recibiendo: ${v.ganas} hasta 2 salarios mínimos y el hogar no pasa de 3.`,
           fuentes: ["cuota"] });
       }
       case "soat": {
-        const d = l.reforma - l.hoy;
-        return renglon({ id: "soat", igual: !(d > 0), nombre: `SOAT de ${voz().tu} moto`,
-          detalle: d > 0 ? `${l.nombre}: ${pesos(l.hoy)} → unos ${unos(l.reforma)} al año, cuando renueves` : `${l.nombre}: hoy no tiene rebaja`,
-          ...(d > 0 ? { valor: `+${unos(d)}`, sub: "al año" } : cero), fuentes: ["soat"] });
+        // Vuelta 16: las dos plenarias lo quitaron (16-dic). El renglón queda para decir que ya no sube y cuánto habría subido.
+        const d = l.habria || 0;
+        return renglon({ id: "soat", igual: true, nombre: `SOAT de ${voz().tu} moto`,
+          detalle: d > 0 ? `${l.nombre}: la rebaja de hoy sigue. Sin ella, habría subido unos ${unos(d)} al año` : `${l.nombre}: hoy no tiene rebaja`,
+          valor: "$0", sub: d > 0 ? "ya no sube" : "no cambia", fuentes: ["soat"] });
       }
       case "portatil": case "celular": {
         const cosa = l.id === "portatil" ? "portátil" : "celular";
@@ -230,9 +231,9 @@
         return renglon({ id: "china", igual: true, nombre: "Shein, Temu, AliExpress",
           detalle: `${pesos(l.gasto)} al año: estas compras ya pagan IVA de 19 % hoy`, ...cero, fuentes: ["iva_china"] });
       case "acpm":
-        return renglon({ id: "acpm", nombre: "Precio del ACPM",
+        return renglon({ id: "acpm", pendiente: true, nombre: "Precio del ACPM",
           detalle: `${l.galones} ${l.galones === 1 ? "galón" : "galones"} al mes: unos $${miles(C.ACPM_POR_GALON)} más por galón cuando llegue al precio internacional (2028). Hoy, unos $11.300`,
-          valor: `+${unos(l.reforma)}`, sub: "al año, desde 2028", fuentes: ["acpm"] });
+          valor: `+${unos(l.reforma)}`, sub: "al año, por confirmar", fuentes: ["acpm"] });
       case "gasolina":
         return renglon({ id: "gasolina", nombre: "IVA de la gasolina",
           detalle: `${l.galones} ${l.galones === 1 ? "galón" : "galones"} al mes: del 5 % al 19 %, unos $${miles(C.GASOLINA_POR_GALON)} más por galón`,
@@ -345,7 +346,7 @@
         <div class="flex items-baseline flex-wrap gap-x-2"><span class="font-display text-[42px] leading-[46px] tracking-[-0.03em] font-extrabold sm:text-display-lg tabular-nums ${cobra ? "text-light-secondary" : ahorra ? "text-approved" : "text-light-on-surface-variant"}">${cobra ? pesos(a) : ahorra ? pesos(-a) : "$0"}</span><span class="font-title text-title-lg text-light-on-surface-variant">al año</span></div>
       </div>
       ${chips.length ? `<div class="flex flex-wrap gap-2">${chips.join("")}</div>` : ""}
-      ${cobra ? "" : ahorra ? `<p class="ayuda">${r.ano.cobra > 0.5 ? `En esta cuenta, lo que la reforma ${v.te} baja pesa más que lo que ${v.te} sube.` : `En esta cuenta, la reforma solo ${v.te} baja impuestos.`}</p>` : `<p class="ayuda">En esta cuenta, la reforma no ${v.te} cobra más.</p>`}
+      ${cobra ? "" : ahorra ? `<p class="ayuda">${r.ano.cobra > 0.5 ? `En esta cuenta, lo que la reforma ${v.te} baja pesa más que lo que ${v.te} sube.` : `En esta cuenta, la reforma solo ${v.te} baja impuestos.`}</p>` : p > 0.5 ? `<p class="ayuda">Con lo ya aprobado, la reforma no ${v.te} cobra más. Lo pendiente depende de lo que voten las plenarias.</p>` : `<p class="ayuda">En esta cuenta, la reforma no ${v.te} cobra más.</p>`}
       ${cobra ? diasHTML(a, e) : ""}${cobra ? repartoHTML(r) : ""}`;
   }
 
@@ -531,9 +532,12 @@
       ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿Y la devolución del IVA?</b> La de hoy sigue. La reforma agrega un piloto, IVA Cero, para una muestra de personas en pobreza o vulnerabilidad: puede tardar 18 meses en arrancar.</span></p>${origen("iva_cero")}</div>`) : "";
     // El presidente prometió quitar el SOAT y el ACPM (9-dic), pero siguen en el texto que se va a votar (pedido del equipo, 15-dic).
     // Vuelta 14: la ponencia para segundo debate (14-dic) los deja igual, arts. 20 y 22 (cotejo del hilo del debate).
-    const promesa = r.lineas.filter(l => (l.id === "soat" || l.id === "acpm") && l.anualAprobado > 0.5);
-    const dos = promesa.length > 1;
-    $("#nota-promesa").innerHTML = promesa.length ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span><b>¿El presidente no prometió quitar del proyecto ${promesa.map(l => l.id === "soat" ? "lo del SOAT para motos" : "lo del ACPM (diésel)").join(" y ")}?</b> Sí: lo prometió el 9 de diciembre. Pero ${dos ? "ambos siguen" : "sigue"} en el texto que se votará: la ponencia para segundo debate ${dos ? "los" : "lo"} deja igual (${dos ? "artículos 20 y 22" : promesa[0].id === "soat" ? "artículo 20" : "artículo 22"}). Por eso esta cuenta ${dos ? "los" : "lo"} incluye.<small class="block mt-1 text-light-on-surface-variant">El Tiempo, 9-dic; ponencia para segundo debate, radicada en la Cámara el 14-dic.</small></span></p></div>`) : "";
+    // Vuelta 16 (16-dic): las dos plenarias quitaron el SOAT; el Senado quitó el ACPM y falta la Cámara.
+    const conSoat = r.lineas.some(l => l.id === "soat" && l.habria > 0), conAcpm = r.lineas.some(l => l.id === "acpm");
+    const partes = [];
+    if (conSoat) partes.push("<b>Lo del SOAT de las motos ya se cayó:</b> las plenarias del Senado y la Cámara lo quitaron el 16 de diciembre, así que esta cuenta ya no lo suma.");
+    if (conAcpm) partes.push("<b>Lo del ACPM (diésel) lo quitó el Senado</b> el 16 de diciembre. Falta la Cámara; si lo deja, se decide en la conciliación. Por eso va aparte, por confirmar.");
+    $("#nota-promesa").innerHTML = partes.length ? nb(`<div class="caja-baja"><p class="font-body text-body-md text-light-on-surface flex gap-2">${ic("info", "text-light-primary mt-0.5")}<span>El presidente prometió el 9-dic quitar lo del SOAT y lo del ACPM. ${partes.join(" ")}<small class="block mt-1 text-light-on-surface-variant">El Tiempo, El Espectador y Valora Analitik, 16-dic. Falta el texto oficial de lo que aprueben las plenarias.</small></span></p></div>`) : "";
     pintarPasos(r, e);
     $("#frase-ricos").textContent = nb(fraseRicos(r));
     $("#cuadros").innerHTML = nb(cuadrosHTML(r));
@@ -577,7 +581,7 @@
         <div class="h-2.5 bg-light-surface-container-high rounded-full overflow-hidden"><div class="h-full rounded-full ${b.claro ? "bg-light-tertiary/40" : b.rico ? "bg-light-tertiary" : "bg-light-secondary"}" style="width:${Math.max(2, 100 * b.valor / max).toFixed(1)}%"></div></div></div>`).join("")}</div>`;
     }
     if (s.modo === "accion") {
-      const etapas = [["Primer debate", "ya aprobado", true], ["Votaciones finales", "desde el 15-dic", false], ["Firma del presidente", "si se aprueba", false]];
+      const etapas = [["Primer debate", "ya aprobado", true], ["Plenarias", "votando desde el 16-dic", false], ["Conciliación y firma", "si se aprueba", false]];
       return `<ol class="mt-auto flex flex-col gap-1.5">${etapas.map(([t, d, hecho], i) => `<li class="flex items-center gap-2"><span class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center font-mono text-[11px] ${hecho ? "bg-approved text-white" : i === 1 ? "bg-pending text-white" : "bg-light-surface-container-high text-light-on-surface-variant"}">${hecho ? "✓" : i + 1}</span><span class="font-label text-label-sm text-light-on-surface"><b>${t}</b> · <span class="whitespace-nowrap">${d}</span></span></li>`).join("")}</ol>`;
     }
     return "";
@@ -803,7 +807,8 @@
       : conDias ? `al año: ${d.texto} de trabajo${d.propio ? "" : " con salario mínimo"}`
       : "al año, según el texto aprobado en primer debate.";
     const luz = r.lineas.some(l => l.id === "luz" && l.anualPorConfirmar > 0.5);
-    const lineaB = !soloPend && p > 0.5 ? `Y ${pesos(p)} más al año si se aprueba ${luz ? "el cobro nuevo a la luz que trae la ponencia" : "lo pendiente"}.` : "";
+    const soloLuz = luz && !r.lineas.some(l => l.id !== "luz" && l.anualPorConfirmar > 0.5);
+    const lineaB = !soloPend && p > 0.5 ? `Y ${pesos(p)} más al año si se aprueba ${soloLuz ? "el cobro nuevo a la luz que trae la ponencia" : "lo pendiente"}.` : "";
     let tam = aj.cifra;
     while (tam > 72) { ctx.font = `800 ${tam}px ${TIT}`; if (ctx.measureText(cifra).width <= dentro) break; tam -= 4; }
     // Se dibuja después del borde de la caja, que se conoce al final: primero se mide.
@@ -922,10 +927,10 @@
     return [
       `*${NOMBRE} ¿Cuánto te costaría la reforma del Gobierno?*`,
       Math.abs(a) > 0.5 ? `${quien} *${pesos(Math.abs(a))} al año*${a > 0.5 ? `: ${d.texto} de trabajo${d.propio ? "" : " con salario mínimo"}` : ""}, según el texto aprobado en primer debate.` : `${quien} $0 al año con lo que puse.`,
-      ...(r.ano.porConfirmar > 0.5 && r.lineas.some(l => l.id === "luz") ? [`Si se aprueba el cobro nuevo a la luz que trae la ponencia, serían ${pesos(r.ano.porConfirmar)} más al año.`] : []),
+      ...(r.ano.porConfirmar > 0.5 ? [`Si se aprueba lo pendiente (${r.lineas.filter(l => l.anualPorConfirmar > 0.5).map(l => R.NOMBRE_CORTO[l.id] || l.id).join(", ")}), serían ${pesos(r.ano.porConfirmar)} más al año.`] : []),
       n >= 2 ? `La reforma le perdonaría a uno de los ${miles(C.RICOS.contribuyentesPatrimonio)} más ricos (los que tienen más de $3.771 millones en bienes) lo que *${miles(n)} personas como ${ej ? "esa pagarían" : "yo pagaríamos"}* de más.`
         : `A cada uno de ${CON_PATRIMONIO} la reforma le perdonaría el impuesto al patrimonio: más de $27 millones al año, en promedio.`,
-      "Todavía no es ley: faltan las votaciones finales en el Senado y la Cámara de Representantes.",
+      "Todavía no es ley: el Senado y la Cámara de Representantes la están votando.",
       tieneEnlace() ? `Haz tu cuenta: ${enlace()}` : "Haz tu cuenta en la calculadora (pide el enlace a quien te pasó esto).",
     ].join("\n");
   }

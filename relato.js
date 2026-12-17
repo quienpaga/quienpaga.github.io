@@ -27,8 +27,10 @@
     // 9-dic: el presidente anunció en X que el SOAT y el ACPM "no va" (El Tiempo, El Espectador). Siguen en el texto aprobado,
     // y desde el 14-dic cuentan como aprobados (decisión del equipo); el anuncio queda como nota.
     // 15-dic (vuelta 14): la ponencia para segundo debate (radicada el 14-dic) los deja idénticos, arts. 20 y 22 (cotejo del hilo del debate).
-    acpm: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se votará: la ponencia para segundo debate lo deja igual (art. 22). El Congreso decide si lo saca." },
-    soat: { estado: "anuncio", etiqueta: "El presidente prometió quitarlo", texto: "Lo prometió el 9-dic, pero sigue en el texto que se votará: la ponencia para segundo debate lo deja igual (art. 20). El Congreso decide si lo saca." },
+    // 16-dic (vuelta 16): el Senado y la Cámara quitaron el SOAT (art. 20); el Senado quitó el ACPM (arts. 22 y 23) y la caja (art. 37).
+    acpm: { estado: "pelea", etiqueta: "Lo quitó el Senado", texto: "El 16-dic, con aval de los ponentes. Falta la Cámara: si lo deja, se decide en la conciliación (Valora Analitik, El Espectador)." },
+    soat: { estado: "cayo", etiqueta: "Lo quitaron las dos plenarias", texto: "El Senado y la Cámara lo votaron el 16-dic (El Tiempo, El Espectador). No va a conciliación. Falta el texto oficial." },
+    cuota: { estado: "pelea", etiqueta: "Lo quitó el Senado", texto: "El 16-dic, con los otros artículos de las cajas. Falta la Cámara: si lo deja, se decide en la conciliación." },
     // Nuevo en la ponencia para segundo debate (art. 76, pp. 94-96 del PDF): no está en el texto aprobado, va por confirmar.
     luz: { estado: "ponencia", etiqueta: "Nuevo en la ponencia que se vota", texto: "No estaba en el texto aprobado en primer debate: lo agregó la ponencia para segundo debate (art. 76, 14-dic). Si las plenarias lo aprueban, se cobra desde julio de 2027." },
     // Régimen simple, solo tiendas y peluquerías (grupo 1): ponencia para segundo debate, p. 6 del PDF (reunión de ponentes del 14-dic).
@@ -39,7 +41,7 @@
     // Proposición 066 del senador Ariel Ávila (18-nov), informe de ponencia, p. 41: no se recogió (pieza 2026-12-08-celular-de-un-millon, FR).
     portatil: { estado: "nadie", etiqueta: "Nadie lo pelea", texto: "El senador Ariel Ávila propuso dejar sin IVA los computadores y celulares baratos (18-nov) y no se recogió. Si nadie presiona, pasa." },
     // 15-dic: el proyecto de tabaco (PL 243 de 2026 Senado, 136 de 2025 Cámara), conciliado el 1-dic, espera la firma del presidente.
-    cigarrillo: { estado: "otra", etiqueta: "Hay otro proyecto", texto: "El de tabaco, conciliado el 1-dic, deja la cajetilla en $6.500 más el 12 % del precio y espera la firma del presidente (El Diario y Publimetro, 3-dic)." },
+    cigarrillo: { estado: "pelea", etiqueta: "El Senado quitó una parte", texto: "El 16-dic quitó los artículos 41 a 43; no se reporta el 44, que fija la tarifa. Falta la Cámara. Aparte, el proyecto de tabaco conciliado el 1-dic deja la cajetilla en $6.500 más el 12 % del precio." },
     celular: { estado: "nadie", etiqueta: "Nadie lo pelea", texto: "El senador Ariel Ávila propuso dejar sin IVA los computadores y celulares baratos (18-nov) y no se recogió. Si nadie presiona, pasa." },
   };
   const NOMBRE_CORTO = { salud: "la salud", renta: "la renta y el tope para declarar", cuota: "el subsidio de la caja", soat: "el SOAT de la moto",
@@ -114,8 +116,8 @@
       texto: `Es el impuesto al patrimonio de ${CON_PATRIMONIO}: ${miles(Math.floor(PISO / C.SM))} meses de salario mínimo.`,
     });
     // 3. Abstracto: en proporción de lo que entra en el año. Lo que la reforma te cobra frente a lo que le perdona a quien vive de
-    //    dividendos. Lo que él pagaría en total como persona sale solo si es menos de lo que la reforma te sube a ti (pedido de
-    //    Juan, 15-dic): así la frase es cierta cada vez que aparece.
+    //    dividendos. Lo que él pagaría en total como persona sale solo si es menos de lo que la reforma te sube a ti (pedido del
+    //    equipo, 15-dic): así la frase es cierta cada vez que aparece.
     const ej = C.RICOS.ejemploDividendos, rico = dec(100 * ej.menos / ej.dividendos), perdona = `$${miles(Math.floor(ej.menos / 1e7) * 10)} millones`;
     const sRico = C.ricos(ej.patrimonio, ej.dividendos), totalRico = 100 * sRico.dividendosRef / ej.dividendos;
     const pctN = cobra && ing > 0 ? 100 * a / ing : null, pct = pctN === null ? null : dec(pctN);
@@ -140,11 +142,12 @@
     if (pelea.length) texto += `${v.deTu}, se pelea ${y(pelea)}. `;
     if (nadie.length) texto += `Nadie está peleando ${y(nadie)}: si nadie presiona, pasa. `;
     if (anuncio.length) texto += `El presidente prometió quitar ${y(anuncio)}, pero ${anuncio.length > 1 ? "siguen" : "sigue"} en el texto que se votará: el Congreso decide. `;
+    if (r.lineas.some(l => l.id === "soat")) texto += "Lo del SOAT de las motos ya lo quitaron las dos plenarias: así se cae lo que se presiona. ";
     if (r.lineas.some(l => l.id === "luz")) texto += "La ponencia que se vota agrega un cobro nuevo a la luz, desde julio de 2027. ";
     if (r.lineas.some(l => l.id === "simple" && l.actividad === "tienda" && l.anualAprobado > 0.5))
       texto += "El Gobierno dijo que podría dejarles la tarifa de hoy a las tiendas, pero el texto que se votará la sube. ";
     texto += "Haz la cuenta con alguien y pregunten cómo votarán sus congresistas.";
-    salida.push({ paso: 4, modo: "accion", cifra: "Todavía no es ley", titulo: "porque faltan las votaciones finales en el Senado y la Cámara de Representantes", texto });
+    salida.push({ paso: 4, modo: "accion", cifra: "Todavía no es ley", titulo: "porque el Senado y la Cámara de Representantes la están votando", texto });
     return salida;
   }
 
@@ -155,7 +158,7 @@
       fuente: "Reforma del Gobierno, texto aprobado en primer debate, artículo 161" },
     { frase: "Con la reforma, una persona con dos hijos que gana $4,5 millones al mes deja de recibir el subsidio de la caja.", es: true,
       porque: "Desde 2027 el subsidio solo lo reciben quienes ganan hasta 2 salarios mínimos ($3,5 millones). Hoy llega hasta 4. Con Colsubsidio son $146.200 al mes por los dos hijos: $1.754.400 al año.",
-      fuente: "Reforma del Gobierno, texto aprobado en primer debate, artículo 37; Colsubsidio vía El Universal (16-feb-2026)" },
+      fuente: "Reforma del Gobierno, texto aprobado en primer debate, artículo 37; Colsubsidio vía El Universal (16-feb-2026). Ojo: el Senado quitó este artículo el 16-dic; falta la Cámara" },
     { frase: "Con la reforma, los más ricos pagan más impuestos.", es: false,
       porque: "Se acaba el impuesto al patrimonio desde 2027 para los 34.229 que tienen más de $3.771 millones en bienes: dejan de pagar entre $27 y $36 millones al año cada uno, en promedio. Lo que sí sube: 5 puntos de renta a las grandes empresas, por cuatro años.",
       fuente: "Reforma del Gobierno, texto aprobado en primer debate, artículos 161 y 78; DIAN vía La República (18-ago-2026); cálculo propio" },
@@ -163,12 +166,12 @@
       porque: "El 40 % es la tarifa de la ley para los bancos grandes. En 2024, las empresas financieras pagaron de verdad 18 %: el tercer sector que menos paga.",
       fuente: "Ministerio de Hacienda con datos de la DIAN, Decreto 173 de 2026, Gráfico 2" },
     { frase: "La reforma ya es ley.", es: false,
-      porque: "Falta la votación final en el Senado y en la Cámara, que arrancaría el 15 de diciembre. Lo que se cayó en el primer debate se cayó con votos.",
-      fuente: "Seguimiento del trámite, prensa hasta el 14-dic" },
+      porque: "Las plenarias del Senado y la Cámara empezaron a votarla el 16 de diciembre, y ya quitaron cosas, como lo del SOAT de las motos. Después viene la conciliación y la firma del presidente.",
+      fuente: "Seguimiento del trámite, prensa hasta el 16-dic" },
   ];
 
   // ¿Y en otros países? Qué parte de todo lo que recauda cada país sale de la renta de las personas (código 1100 de la
-  // OCDE), en 2024. Comparación con la OCDE, América Latina y países de ingreso parecido (vuelta 11, 15-dic: Juan pidió no
+  // OCDE), en 2024. Comparación con la OCDE, América Latina y países de ingreso parecido (vuelta 11, 15-dic: el equipo pidió no
   // compararse con Europa). Verbatim, tabla de renta de personas de Revenue Statistics 2026 (OCDE, 10-dic-2026): OCDE, México,
   // Turquía, Chile, Colombia y Costa Rica. Cálculo propio con las tablas por país de Revenue Statistics in Latin America and
   // the Caribbean 2026 (OCDE y CEPAL, mayo de 2026): Brasil, Perú, Uruguay y Argentina (1100 sobre el total). Promedio de
