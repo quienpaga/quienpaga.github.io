@@ -91,10 +91,10 @@
   <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
     <div class="lg:col-span-7 flex flex-col gap-gutter-lg perfil">
 
-      <section class="caja" aria-labelledby="t-ejemplos">
-        <h2 class="etiqueta" id="t-ejemplos">¿Sin tiempo? Mira un ejemplo:</h2>
+      <details class="atajo" id="atajo">
+        <summary id="t-ejemplos"><span>¿Estás de afán? <u>Mira un ejemplo ya hecho</u></span><span class="ms" data-icono="expand_more" aria-hidden="true"></span></summary>
         <div class="ejemplos grid grid-cols-2 sm:flex sm:flex-wrap gap-2" id="ejemplos"></div>
-      </section>
+      </details>
 
       <section class="caja scroll-mt-4" id="paso-1" aria-labelledby="t-trabajo">
         <div class="flex items-center gap-3">
@@ -153,7 +153,7 @@
           <div class="flex items-center justify-between gap-gutter-sm">
             <div>
               <span class="etiqueta block" id="etiqueta-personas">Hijos o personas a tu cargo</span>
-              <p class="ayuda">Hijos de hasta 18 años (25 si les pagas el estudio) u otras personas que dependen de ti.</p>
+              <p class="ayuda">Hijos de hasta 18 años (25 si les pagas el estudio), o tu pareja, tus padres o tus hermanos si dependen de ti: no tienen ingresos o ganan menos de $13,6 millones al año.</p>
             </div>
             <div class="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-light-outline-variant rounded p-1 shrink-0" role="group" aria-labelledby="etiqueta-personas">
               <button type="button" id="menos" aria-label="Una persona menos" class="w-10 h-10 rounded-sm bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-primary-container hover:text-light-on-primary-container">−</button>
@@ -161,6 +161,7 @@
               <button type="button" id="mas" aria-label="Una persona más" class="w-10 h-10 rounded-sm bg-light-surface-container text-light-on-surface font-title text-title-lg hover:bg-light-primary-container hover:text-light-on-primary-container">+</button>
             </div>
           </div>
+          <p class="ayuda oculto" id="familia-nota"></p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div class="flex flex-col gap-1" id="campo-cuota">
               <label class="font-label text-label-sm text-light-on-surface" for="cuota">¿Cuánto te paga la caja de compensación por cada una?</label>
@@ -201,12 +202,36 @@
               <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="galones" inputmode="numeric" autocomplete="off" value="12"><span>galones al mes</span></div>
               <input class="deslizador" type="range" id="galones-rango" data-para="galones" min="0" max="60" step="1" value="12" aria-label="Deslizar los galones al mes">
               <p class="ayuda">Llenar una moto son unos 3 galones; un domiciliario que tanquea un galón al día gasta unos 26 al mes.</p>
+              <details class="calc" data-calc="galones">
+                <summary>¿No sabes cuántos galones? Calcúlalo</summary>
+                <div class="calc-fila">
+                  <label class="sr-only" for="calc-galones-u">Unidad</label>
+                  <select id="calc-galones-u" data-u><option value="galones">Galones</option><option value="litros">Litros</option></select>
+                  <label class="sr-only" for="calc-galones-c">Cantidad</label>
+                  <input id="calc-galones-c" class="calc-num" data-c inputmode="decimal" autocomplete="off" placeholder="0">
+                  <label class="sr-only" for="calc-galones-f">Cada cuánto</label>
+                  <select id="calc-galones-f" data-f><option value="dia">al día</option><option value="semana" selected>a la semana</option><option value="mes">al mes</option></select>
+                </div>
+                <p class="ayuda" data-r aria-live="polite">Pon cuánto tanqueas y cada cuánto: la barra se mueve sola.</p>
+              </details>
             </div>
             <button type="button" class="cosa" data-cosa="acpm" aria-pressed="false" aria-controls="d-acpm"><img src="emoji/delivery_truck.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>ACPM (diésel)</b><small>camioneta, camión, bus o tractor</small></span><span class="marca" aria-hidden="true"></span></button>
             <div class="detalle oculto" id="d-acpm">
               <label class="etiqueta" for="acpm">¿Cuántos galones de ACPM tanqueas al mes?</label>
               <div class="campo-num min-h-[44px] px-3"><input class="entrada-num" id="acpm" inputmode="numeric" autocomplete="off" value="40"><span>galones al mes</span></div>
               <input class="deslizador" type="range" id="acpm-rango" data-para="acpm" min="0" max="120" step="1" value="40" aria-label="Deslizar los galones de ACPM al mes">
+              <details class="calc" data-calc="acpm">
+                <summary>¿No sabes cuántos galones? Calcúlalo</summary>
+                <div class="calc-fila">
+                  <label class="sr-only" for="calc-acpm-u">Unidad</label>
+                  <select id="calc-acpm-u" data-u><option value="galones">Galones</option><option value="litros">Litros</option></select>
+                  <label class="sr-only" for="calc-acpm-c">Cantidad</label>
+                  <input id="calc-acpm-c" class="calc-num" data-c inputmode="decimal" autocomplete="off" placeholder="0">
+                  <label class="sr-only" for="calc-acpm-f">Cada cuánto</label>
+                  <select id="calc-acpm-f" data-f><option value="dia">al día</option><option value="semana" selected>a la semana</option><option value="mes">al mes</option></select>
+                </div>
+                <p class="ayuda" data-r aria-live="polite">Pon cuánto ACPM tanqueas y cada cuánto: la barra se mueve sola.</p>
+              </details>
               <p class="ayuda">También sube lo que pagan buses y camiones, y eso puede llegar a pasajes y comida: esa parte no la calculamos.</p>
             </div>
             <button type="button" class="cosa" data-cosa="cerveza" aria-pressed="false" aria-controls="d-cerveza"><img src="emoji/beer_mug.webp" alt="" width="36" height="36" class="emo" loading="lazy" decoding="async"><span class="flex flex-col min-w-0"><b>Cerveza</b><small>$160 más cada una</small></span><span class="marca" aria-hidden="true"></span></button>
@@ -368,16 +393,17 @@
   <section class="caja otros-paises" aria-labelledby="t-otros">
     <div class="flex items-start gap-3">
       <img src="emoji/balance_scale.webp" alt="" width="48" height="48" class="w-12 h-12 shrink-0" loading="lazy" decoding="async">
-      <h2 id="t-otros" class="font-headline text-headline-md text-light-on-surface text-balance">En Colombia las personas pagan poca renta: de cada $100 que se recaudan, $7,50 salen de ahí. En la OCDE, $24</h2>
+      <h2 id="t-otros" class="font-headline text-headline-md text-light-on-surface text-balance">Colombia le cobra poco a los que más ganan: la renta de las personas pone $7,50 de cada $100 que se recaudan. En la OCDE, $24</h2>
     </div>
-    <p class="ayuda">Comparamos con América Latina y con países de la OCDE de economía parecida (México, Chile, Costa Rica, Turquía), no con Europa. Es cuánto pesa la renta de las personas en todo lo que recauda cada país, en 2024.</p>
+    <p class="ayuda">La renta de las personas es el impuesto con el que los países les cobran más a quienes más ganan. Comparamos con América Latina y con países de la OCDE de economía parecida (México, Chile, Costa Rica, Turquía), no con Europa. Es cuánto pesa ese impuesto en todo lo que recauda cada país, en 2024.</p>
     <ol class="flex flex-col gap-2.5" id="otros-barras" aria-label="De cada 100 pesos recaudados, cuántos salen de la renta de las personas, por país"></ol>
     <div class="overflow-x-auto max-w-2xl"><table class="tabla-paises" id="otros-resumen"></table></div>
     <p class="font-body text-body-md text-light-on-surface"><b>Lo que pesa en Colombia son las empresas y el IVA.</b> La renta de las empresas pone $27 de cada $100, más del doble que en la OCDE. El IVA pone $28, casi lo mismo que en el resto de América Latina.</p>
-    <p class="font-body text-body-md text-light-on-surface"><b>¿Y la reforma?</b> Cobra más renta a las personas desde más abajo (baja el tope para declarar) y a los sueldos altos. Pero a los más ricos les perdona el impuesto al patrimonio y les baja a la mitad la tarifa más alta de los dividendos, de 20&nbsp;% a 10&nbsp;%.</p>
+    <p class="font-body text-body-md text-light-on-surface"><b>Y entre más arriba, menos pagan.</b> De todo lo que les entra en el año, el 10&nbsp;% que más gana entre los que declaran renta paga 3,4&nbsp;%; el 1&nbsp;% más rico, 2,2&nbsp;%, y el 0,1&nbsp;% más rico, 1,6&nbsp;%. Son datos de 2018, cuando los dividendos pagaban como mucho 10&nbsp;%: la misma tarifa a la que la reforma los devuelve. Arriba, buena parte de la plata llega como dividendos y ganancias de capital, que pagan menos que un sueldo.</p>
+    <p class="font-body text-body-md text-light-on-surface"><b>¿Y la reforma?</b> En vez de cobrarles más a esas rentas, les perdona el impuesto al patrimonio y les baja a la mitad la tarifa más alta de los dividendos, de 20&nbsp;% a 10&nbsp;%, mientras a un sueldo le cobra hasta 39&nbsp;%. Y lo poco que les sube a los de arriba se acaba en 2030; lo que les perdona, no.</p>
     <p class="ayuda"><b class="text-light-on-surface">El impuesto a las grandes fortunas.</b> En América Latina lo cobran Argentina y Uruguay; en la OCDE, Noruega, España y Suiza. Con la reforma, Colombia deja de cobrarlo desde 2027.</p>
-    <div class="flex flex-wrap gap-2"><span class="chip chip-dato">OCDE y CEPAL, datos de 2024</span><span class="chip chip-aprobado">Lo de la reforma: aprobado en primer debate</span></div>
-    <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="otros_paises"></p></div></details>
+    <div class="flex flex-wrap gap-2"><span class="chip chip-dato">OCDE y CEPAL, datos de 2024</span><span class="chip chip-dato">Garay y Espitia, con declaraciones de renta de 2018</span><span class="chip chip-aprobado">Lo de la reforma: aprobado en primer debate</span></div>
+    <details class="fuente"><summary>Qué es y de dónde sale</summary><div><p class="que"><b>En palabras sencillas.</b> La OCDE es un grupo de 38 países, la mayoría ricos, al que Colombia entró en 2020. Lo recaudado es toda la plata que el Estado recoge con impuestos. La renta de las personas es el impuesto sobre lo que cada quien gana en el año; los dividendos son la parte de las ganancias de una empresa que se les reparte a sus dueños.</p><p data-fuente="otros_paises"></p><p data-fuente="pocos_arriba"></p></div></details>
   </section>
 
   <!-- LOS MÁS RICOS -->
@@ -387,6 +413,32 @@
       <div class="flex items-center gap-3"><img src="emoji/gem_stone.webp" alt="" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" loading="lazy" decoding="async"><h2 id="t-ricos" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-tertiary-container">Le sube a la mayoría y le perdona a una minoría</h2></div>
       <p id="frase-ricos" class="font-body text-body-lg text-light-on-surface max-w-prose">Pon tus datos para compararlo con lo tuyo.</p>
     </header>
+
+    <div class="caja vigencias" aria-labelledby="t-vigencias">
+      <h3 id="t-vigencias" class="font-headline text-headline-md text-light-on-surface text-balance">Lo que les sube a los de arriba se acaba en 2030. Lo que les perdona es para siempre</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="vence flex flex-col gap-2.5">
+          <span class="etiq-grupo font-mono text-mono-sm text-approved">SE ACABA EN 2030</span>
+          <div class="linea-tiempo" aria-hidden="true"><span class="lleno">2027</span><span class="lleno">2028</span><span class="lleno">2029</span><span class="lleno">2030</span><span>2031</span><span>…</span></div>
+          <ul class="lista-ricos flex flex-col">
+            <li class="renglon-rico"><img src="emoji/chart_increasing.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>5 puntos más de renta a las grandes empresas</b><small>Solo 2027, 2028, 2029 y 2030 (art. 79).</small></span></li>
+            <li class="renglon-rico"><img src="emoji/bank.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>Bancos en 40&nbsp;%</b><small>Hasta 2030 (art. 79). Después, 35&nbsp;%.</small></span></li>
+          </ul>
+        </div>
+        <div class="siempre flex flex-col gap-2.5">
+          <span class="etiq-grupo font-mono text-mono-sm text-light-tertiary">SIN FECHA DE FIN</span>
+          <div class="linea-tiempo morada" aria-hidden="true"><span class="lleno">2027</span><span class="lleno">2028</span><span class="lleno">2029</span><span class="lleno">2030</span><span class="lleno">2031</span><span class="lleno">…</span></div>
+          <ul class="lista-ricos flex flex-col">
+            <li class="renglon-rico"><img src="emoji/gem_stone.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>Se acaba el impuesto a las grandes fortunas</b><small>Desde 2027, para siempre (art. 161).</small></span></li>
+            <li class="renglon-rico"><img src="emoji/money_bag.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>Dividendos a 10&nbsp;%</b><small>En vez de hasta 20&nbsp;%, sin fecha de fin (art. 61).</small></span></li>
+            <li class="renglon-rico"><img src="emoji/office_building.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span><b>La mitad del ICA y del 4 por mil, descontada del impuesto</b><small>Sin fecha de fin (art. 78).</small></span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="ayuda">Y a las grandes inversiones que entren al régimen RUGE les congela las reglas de impuestos por 16 años (art. 98). Lo que sí sube para siempre arriba es la renta de los sueldos de más de $454 millones al año: un impuesto al trabajo, no a la fortuna.</p>
+      <div class="flex flex-wrap gap-2"><span class="chip chip-aprobado">En el texto que se vota (ponencia de segundo debate)</span></div>
+      <details class="fuente"><summary>Qué es y de dónde sale</summary><div class="flex flex-col gap-2"><p class="que"><b>En palabras sencillas.</b> "Puntos de renta": si una empresa paga 35&nbsp;% y le suben 5 puntos, paga 40&nbsp;%. El ICA es el impuesto de cada municipio a lo que venden las empresas; el 4 por mil es lo que se cobra por sacar o mover plata del banco, $4 por cada $1.000. Un descuento se resta del impuesto que se debe pagar.</p><p data-fuente="vigencias"></p></div></details>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
       <div class="lg:col-span-7 flex flex-col gap-gutter-md">
@@ -403,7 +455,7 @@
             <li class="renglon-rico"><img src="emoji/briefcase.webp" alt="" width="40" height="40" decoding="async"><span><b>Quien escondió bienes se pone al día con el 15&nbsp;%</b><small>En 2027, sin renta ni sanciones por lo que no declaró. Quien declaró a tiempo pagó más.</small></span></li>
           </ul>
           <span class="chip chip-aprobado w-fit">Aprobado en primer debate</span>
-          <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="patrimonio"></p><p data-fuente="dividendos"></p><p data-fuente="ica"></p><p data-fuente="normalizacion"></p></div></details>
+          <details class="fuente"><summary>Qué es y de dónde sale</summary><div class="flex flex-col gap-2"><p class="que"><b>En palabras sencillas.</b> El impuesto al patrimonio lo pagan cada año las personas que tienen más de $3.771 millones en bienes, descontadas las deudas. Los dividendos son la parte de las ganancias de una empresa que se les reparte a sus dueños. El ICA es el impuesto municipal a lo que venden las empresas, y el 4 por mil, el que se cobra por mover plata en el banco. "Ponerse al día" es declarar bienes que se habían escondido pagando 15&nbsp;%, sin multas.</p><p data-fuente="patrimonio"></p><p data-fuente="dividendos"></p><p data-fuente="ica"></p><p data-fuente="normalizacion"></p></div></details>
           <h3 class="etiq-grupo font-mono text-mono-sm text-light-tertiary mt-2">Y LO QUE AGREGA LA PONENCIA QUE SE VOTA</h3>
           <ul class="lista-ricos flex flex-col">
             <li class="renglon-rico"><img src="emoji/bank.webp" alt="" width="40" height="40" decoding="async"><span><b>Los CDT y los bonos siguen sin pagar renta por la inflación</b><small>El texto aprobado se la cobraba a esa parte de los rendimientos; la ponencia lo quita. Sin cifra oficial.</small></span></li>
@@ -446,7 +498,7 @@
           <div id="sim-desglose" class="flex flex-wrap gap-2"></div>
           <p id="sim-veces" class="font-body text-body-md text-light-on-surface"></p>
         </div>
-        <details class="fuente"><summary>¿De dónde sale?</summary><div><p data-fuente="simulador"></p></div></details>
+        <details class="fuente"><summary>Qué es y de dónde sale</summary><div><p class="que"><b>En palabras sencillas.</b> El patrimonio es todo lo que alguien tiene (casas, acciones, plata) menos lo que debe. Los dividendos son las ganancias que las empresas les reparten a sus dueños cada año. El simulador compara lo que pagaría con la ley de hoy y con la reforma.</p><p data-fuente="simulador"></p></div></details>
       </div>
     </div>
 
@@ -458,7 +510,7 @@
           <li class="renglon-rico"><img src="emoji/chart_decreasing.webp" alt="" width="40" height="40" decoding="async"><span><b>Las empresas con más patrimonio: 21&nbsp;%</b><small>El promedio de las empresas paga 28&nbsp;%. Es el 1&nbsp;% más rico, en 2024; el 0,2&nbsp;% tiene más de la mitad del patrimonio de todas.</small></span></li>
         </ul>
         <span class="chip chip-dato w-fit">Dato oficial de 2024 (Hacienda, con datos de la DIAN)</span>
-        <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="bancos_efectiva"></p><p data-fuente="tet_empresas"></p></div></details>
+        <details class="fuente"><summary>Qué es y de dónde sale</summary><div class="flex flex-col gap-2"><p class="que"><b>En palabras sencillas.</b> La tarifa de ley es la que dice el papel. Lo que pagan "de verdad" (la tarifa efectiva) es el impuesto que terminan pagando frente a lo que ganan, después de descuentos y beneficios.</p><p data-fuente="bancos_efectiva"></p><p data-fuente="tet_empresas"></p></div></details>
       </div>
       <div class="caja gap-3 grupo-rico">
         <h3 class="etiq-grupo font-mono text-mono-sm text-approved">LO QUE SÍ LES SUBE</h3>
@@ -471,7 +523,6 @@
         <details class="fuente"><summary>¿De dónde sale?</summary><div class="flex flex-col gap-2"><p data-fuente="empresas"></p><p data-fuente="bancos"></p><p data-fuente="sueldos_altos"></p></div></details>
       </div>
     </div>
-    <p class="font-body text-body-lg text-light-on-tertiary-container max-w-prose">Lo que les perdona no tiene fecha de fin. Lo que les sube a las grandes empresas se acaba en 2030.</p>
   </section>
 
   <!-- VERDADERO O FALSO -->

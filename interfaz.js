@@ -30,6 +30,8 @@
   const mayus = s => s[0].toUpperCase() + s.slice(1);
   const origen = (...ids) => origenCon("", ...ids);
   // El detalle técnico (lecturas alternas, por qué hay un rango) va dentro del "¿De dónde sale?", no a la vista.
+  const origenQue = (que, nota, ...ids) => !que ? origenCon(nota, ...ids)
+    : `<details class="fuente"><summary>Qué es y de dónde sale</summary><div><p class="que"><b>En palabras sencillas.</b> ${que}</p>${nota ? `<p>${nota}</p>` : ""}${[...new Set(ids)].map(id => `<p><b>${F[id].titulo}.</b> ${F[id].texto}</p>`).join("")}</div></details>`;
   const origenCon = (nota, ...ids) => `<details class="fuente"><summary>¿De dónde sale?</summary><div>${nota ? `<p>${nota}</p>` : ""}${[...new Set(ids)].map(id => `<p><b>${F[id].titulo}.</b> ${F[id].texto}</p>`).join("")}</div></details>`;
 
   // ---------- estado ----------
@@ -134,7 +136,7 @@
     tipo = t;
     if (!desdeEjemplo) dejarEjemplo();
     $$("#tipo button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tipo === t)));
-    $("#familia").classList.toggle("oculto", t !== "empleado");
+
     $("#campo-apps").classList.toggle("oculto", t !== "empleado");
     $("#campo-sueldo").classList.toggle("oculto", t === "negocio");
     $("#campo-negocio").classList.toggle("oculto", t !== "negocio");
@@ -151,6 +153,29 @@
 
   // Todo lo de la factura está en el texto aprobado en primer debate: lo dice una vez la cabeza de la factura, no cada renglón (14-dic).
   // Lo que se pelea (o no) va en una línea corta: primero la etiqueta, después la fuente.
+  // "Qué es": una o dos frases en palabras sencillas por renglón (pedido del equipo, 17-dic: un botón de información que explique).
+  const QUE_ES = {
+    salud: "Lo que pagas cada mes para la salud (la EPS): un porcentaje de lo que ganas. La reforma sube ese porcentaje desde cierto sueldo: entre más ganas, más alto.",
+    renta: "El impuesto sobre lo que te entra en el año, después de descuentos. Hoy se empieza a pagar desde $57,1 millones al año; con la reforma, desde $37,7 millones, así que más gente lo paga.",
+    cuota: "La plata que la caja de compensación le da cada mes al trabajador con contrato por cada hijo o persona a cargo. Hoy la recibe quien gana hasta 4 salarios mínimos; la reforma la deja hasta 2.",
+    soat: "El seguro obligatorio de la moto. Hoy las motos de hasta 200 c.c. pagan la mitad; la reforma les quitaba esa rebaja.",
+    portatil: "El IVA es el impuesto que va dentro del precio de lo que compras. Hoy los computadores de hasta $2,6 millones no lo pagan; con la reforma pagan 19 %.",
+    celular: "El IVA es el impuesto que va dentro del precio de lo que compras. Hoy los celulares de hasta $1,15 millones no lo pagan; con la reforma pagan 19 %.",
+    boletas: "El IVA es el impuesto que va dentro del precio. Hoy ninguna boleta de cine, concierto o partido lo paga; con la reforma, las de más de $209.496 pagan 19 %.",
+    compras: "Hoy lo que compras por internet en Estados Unidos, hasta 200 dólares, no paga IVA por el tratado de libre comercio. La reforma quita esa regla: pagas 19 %.",
+    china: "Las compras que llegan de China (Shein, Temu, AliExpress) ya pagan IVA de 19 % hoy, porque no hay tratado de libre comercio. La reforma no les cambia eso.",
+    gasolina: "La gasolina paga hoy un IVA bajo, de 5 %. La reforma lo sube a 19 %: unos $1.417 más por galón.",
+    acpm: "El ACPM (diésel) se vende hoy más barato que en el mercado internacional porque el Gobierno pone la diferencia. La reforma lo sube poco a poco hasta ese precio.",
+    cerveza: "La cerveza paga un impuesto dentro del precio. La reforma le suma una parte fija por cada grado de alcohol: unos $160 más por una de 330 ml a 4 grados.",
+    trago: "El trago paga hoy un IVA de 5 %. La reforma lo sube a 19 %.",
+    cigarrillo: "Cada cajetilla paga un impuesto fijo dentro del precio. La reforma lo sube de $4.446 a $9.500.",
+    airbnb: "Un impuesto nuevo de 16 % al alojamiento que reservas por Airbnb o Booking, cuando quien arrienda es una persona que no cobra IVA.",
+    carro: "Los carros nuevos pagan un impuesto dentro del precio. La reforma lo sube de 8 % a 10 % (y de 16 % a 18 % en los más caros).",
+    luz: "Un cobro nuevo de unos $29 por cada kWh que gastes. El kWh es la medida de la energía que sale en tu recibo.",
+    simple: "El régimen simple es una forma de pagar impuestos para negocios pequeños: un porcentaje de todo lo que vendes. La reforma sube ese porcentaje en varios grupos.",
+    "i-trabajador": "Quien trabaja sin contrato ni planilla no paga salud ni renta por lo que gana, así que esa parte de la reforma no le llega. Le llega por lo que compra.",
+  };
+
   function renglon({ id, igual = false, baja = false, pendiente = false, nombre, detalle, valor, sub, extra = "", nota = "", fuentes, actividad = null }) {
     const t0 = igual && !(R.TRAMITE[id] && R.TRAMITE[id].estado === "cayo") ? null : R.TRAMITE[id];
     const t = t0 && t0.soloActividad && t0.soloActividad !== actividad ? null : t0;   // la nota del simple es solo para tiendas
@@ -165,7 +190,7 @@
           <div class="font-body text-body-md text-light-on-surface-variant">${detalle}</div>
         </div>
       </div>
-      ${extra ? `<p class="extra font-body text-body-md text-light-on-surface">${extra}</p>` : ""}${t ? `<p class="tramite"><span class="${PILL[t.estado] || "pill pill-pelea"}">${t.etiqueta}</span> ${t.texto}</p>` : ""}${origenCon(nota, ...fuentes)}</li>`;
+      ${extra ? `<p class="extra font-body text-body-md text-light-on-surface">${extra}</p>` : ""}${t ? `<p class="tramite"><span class="${PILL[t.estado] || "pill pill-pelea"}">${t.etiqueta}</span> ${t.texto}</p>` : ""}${origenQue(QUE_ES[id], nota, ...fuentes)}</li>`;
   }
 
   function renglonHTML(l, e, declarar) {
@@ -340,6 +365,7 @@
     const chips = [];
     if (cobra && (e.tipo === "empleado" || e.tipo === "independiente") && r.renta && Math.abs(r.mes.aprobado) > 0.5)
       chips.push(`<span class="px-3 py-1.5 rounded bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface tabular-nums">De eso, <strong>${pesos(r.mes.aprobado)}</strong> cada mes</span>`);
+    else if (cobra) chips.push(`<span class="px-3 py-1.5 rounded bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface tabular-nums">Son unos <strong>${pesos(a / 12)}</strong> al mes</span>`);
     if (p > 0.5) chips.push(`<span class="px-3 py-1.5 rounded bg-pending-container text-on-pending-container font-mono text-mono-sm tabular-nums">Si se aprueba lo pendiente: ${pesos(a + p)} al año</span>`);
     return `<div class="flex flex-col gap-1">
         <span class="font-label text-label-lg text-light-on-surface-variant">${ejemplo === null ? `La reforma te ${ahorra ? "ahorraría" : "costaría"}` : `En el ejemplo, la reforma le ${ahorra ? "ahorraría" : "costaría"}`}</span>
@@ -446,8 +472,12 @@
     if (perdona) chips.push(chip(s.menos >= 12 * C.SM ? `Unos ${dec(s.menos / (12 * C.SM), 0)} salarios mínimos de un año` : `Unos ${dec(s.menos / C.SM, 0)} salarios mínimos de un mes`, "text-light-on-surface"));
     $("#sim-desglose").innerHTML = chips.join("");
     const n = a > 0.5 && perdona ? Math.floor(s.menos / a) : 0;
-    $("#sim-veces").innerHTML = nb(n >= 2 ? `Es <b>${miles(n)} veces</b> lo que ${v.aTi}.`
-      : cobra ? "A quien recibe dividendos medianos la reforma le cobra algo más que hoy; a los que más reciben, mucho menos."
+    const anosSM = perdona ? s.menos / (12 * C.SM) : 0;
+    // En vidas de trabajo (pedido del equipo, 17-dic: ponerlo en algo común): 40 años de salario mínimo, 12 pagos de $1.750.905.
+    const vidas = anosSM / 40;
+    const enMinimos = vidas >= 1 ? ` Alguien con el salario mínimo tendría que trabajar <b>${vidas >= 2 ? `${miles(Math.floor(vidas))} vidas enteras` : "una vida entera"}</b> (40 años cada una) para ganarse lo que le perdonan en un solo año.` : "";
+    $("#sim-veces").innerHTML = nb(n >= 2 ? `Es <b>${miles(n)} veces</b> lo que ${v.aTi}.${enMinimos}` : perdona && enMinimos ? enMinimos.trim() :
+      cobra ? "A quien recibe dividendos medianos la reforma le cobra algo más que hoy; a los que más reciben, mucho menos."
       : simPat <= C.RICOS.umbralPatrimonio && simDiv === 0 ? "Con menos de $3.771 millones no se paga impuesto al patrimonio, ni hoy ni con la reforma." : "");
   }
 
@@ -504,8 +534,14 @@
     $$("#rapidos-ventas button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === e.ventas)));
     $("#ventas-ano").textContent = `$${miles(Math.round(12 * e.ventas / 1e6))} M AL AÑO`;
     $("#ventas-ano").classList.toggle("oculto", !(e.ventas > 0));
-    $("#campo-cuota").classList.toggle("oculto", personas === 0);
-    $("#campo-pareja").classList.toggle("oculto", personas === 0);
+    $("#campo-cuota").classList.toggle("oculto", personas === 0 || tipo !== "empleado");
+    $("#campo-pareja").classList.toggle("oculto", personas === 0 || tipo !== "empleado");
+    // Personas a cargo (17-dic): se preguntan a todos; solo cambian la cuenta de quien tiene contrato laboral.
+    const notaFamilia = personas === 0 ? ""
+      : tipo === "empleado" ? "Si pagas renta, la reforma te quita el descuento de $3,8 millones al año por cada una (hasta 4). El de hasta 10 % del sueldo sigue."
+      : "Sin contrato laboral, las personas a cargo no cambian esta cuenta: la ley solo deja restarlas de la renta a quien tiene contrato (Estatuto Tributario, arts. 336 y 387), y el subsidio de la caja es para los trabajadores con contrato.";
+    $("#familia-nota").textContent = notaFamilia;
+    $("#familia-nota").classList.toggle("oculto", !notaFamilia);
     sincronizarRangos();
     $("#ejemplo-aviso").innerHTML = avisoHTML();
     $("#ejemplo-aviso").classList.toggle("oculto", ejemplo === null);
@@ -987,6 +1023,15 @@
   for (const id of CAMPOS) $("#" + id).addEventListener("input", alEscribir);
   $$("input[type=range][data-para]").forEach(r => r.addEventListener("input", alDeslizar));
   $("#moto").addEventListener("change", () => { dejarEjemplo(); pintar(); });
+  // Calcular galones (17-dic): galones o litros, cuánto y cada cuánto; mueve la barra de su campo.
+  const POR_MES = { dia: 30, semana: 52 / 12, mes: 1 }, LITROS_POR_GALON = 3.785;
+  $$(".calc").forEach(box => box.addEventListener("input", () => {
+    const campo = $("#" + box.dataset.calc), cant = parseFloat((box.querySelector("[data-c]").value || "").replace(",", ".")) || 0;
+    const gal = cant * POR_MES[box.querySelector("[data-f]").value] / (box.querySelector("[data-u]").value === "litros" ? LITROS_POR_GALON : 1);
+    const n = Math.min(999, Math.round(gal));
+    box.querySelector("[data-r]").textContent = cant > 0 ? `Son unos ${n} ${n === 1 ? "galón" : "galones"} al mes${box.querySelector("[data-f]").value === "dia" ? " (30 días)" : ""}. Ya quedó en la barra.` : "Pon cuánto tanqueas y cada cuánto: la barra se mueve sola.";
+    if (cant > 0) { campo.value = String(n); dejarEjemplo(); pintar(); }
+  }));
   $("#menos").addEventListener("click", () => { personas = Math.max(0, personas - 1); dejarEjemplo(); pintar(); });
   $("#mas").addEventListener("click", () => { personas = Math.min(6, personas + 1); dejarEjemplo(); pintar(); });
   // Tocar una parte de "En qué se va" marca su renglón en la factura.
