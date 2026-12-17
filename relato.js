@@ -29,7 +29,7 @@
     // 15-dic (vuelta 14): la ponencia para segundo debate (radicada el 14-dic) los deja idénticos, arts. 20 y 22 (cotejo del hilo del debate).
     // 16-dic (vuelta 16): el Senado y la Cámara quitaron el SOAT (art. 20); el Senado quitó el ACPM (arts. 22 y 23) y la caja (art. 37).
     acpm: { estado: "pelea", etiqueta: "Lo quitó el Senado", texto: "El 16-dic, con aval de los ponentes. Falta la Cámara: si lo deja, se decide en la conciliación (Valora Analitik, El Espectador)." },
-    soat: { estado: "cayo", etiqueta: "Lo quitaron las dos plenarias", texto: "El Senado y la Cámara lo votaron el 16-dic (El Tiempo, El Espectador). No va a conciliación. Falta el texto oficial." },
+    soat: { estado: "cayo", etiqueta: "Lo quitaron las dos plenarias", texto: "Lo votaron el 16-dic. Lo de la Cámara ya está en su documento oficial de proposiciones aprobadas; lo del Senado, en la prensa (El Tiempo, El Espectador). No va a conciliación." },
     cuota: { estado: "pelea", etiqueta: "Lo quitó el Senado", texto: "El 16-dic, con los otros artículos de las cajas. Falta la Cámara: si lo deja, se decide en la conciliación." },
     // Nuevo en la ponencia para segundo debate (art. 76, pp. 94-96 del PDF): no está en el texto aprobado, va por confirmar.
     luz: { estado: "ponencia", etiqueta: "Nuevo en la ponencia que se vota", texto: "No estaba en el texto aprobado en primer debate: lo agregó la ponencia para segundo debate (art. 76, 14-dic). Si las plenarias lo aprueban, se cobra desde julio de 2027." },
